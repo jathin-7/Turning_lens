@@ -16,6 +16,7 @@ export default function MissionDebriefModal({
   squadScore,
   totalRoundsPlayed,
   isSavedToLeaderboard,
+  leaderboardSource = 'local',
   onOpenLeaderboard,
   onReplay,
   onExitHome,
@@ -94,10 +95,14 @@ export default function MissionDebriefModal({
           <div className="mt-4 flex items-center justify-between rounded-2xl border border-emerald-300/35 bg-emerald-400/10 px-4 py-2.5 text-xs text-emerald-200">
             <span className="inline-flex items-center gap-2 font-semibold">
               <Check className="h-4 w-4" />
-              Score saved to persistent localStorage leaderboard
+              {leaderboardSource === 'supabase'
+                ? 'Score synced to Live Global Leaderboard'
+                : 'Score saved locally'}
             </span>
             <span className="font-mono text-[10px] text-emerald-300/80">
-              turing_lens_leaderboard
+              {leaderboardSource === 'supabase'
+                ? 'LIVE CLOUD'
+                : 'LOCAL CACHE'}
             </span>
           </div>
         )}

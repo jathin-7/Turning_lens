@@ -9,27 +9,16 @@ import LeaderboardDrawer from './components/LeaderboardDrawer';
 import ForensicArenaView from './components/ForensicArenaView';
 import MissionDebriefModal from './components/MissionDebriefModal';
 import { roundsData as initialRoundsData } from './data/roundsData';
-import { GLOBAL_LEADERBOARD } from './data/mockLeaderboard';
+import {
+  fetchLeaderboard,
+  loadLocalLeaderboard,
+  submitLeaderboardEntry,
+  subscribeLeaderboard,
+} from './utils/leaderboardService';
 import soundEngine from './utils/soundEngine';
-
-const LEADERBOARD_STORAGE_KEY = 'turing_lens_leaderboard';
 
 const BASE_CORRECT_POINTS = 100;
 const STREAK_BONUS_STEP = 25;
-
-function loadInitialLeaderboard() {
-  try {
-    const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
-    if (!raw) return GLOBAL_LEADERBOARD;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed.sort((a, b) => b.score - a.score);
-    }
-  } catch {
-    // Ignore storage read error
-  }
-  return GLOBAL_LEADERBOARD;
-}
 
 function serializeRoundsDataModule(rounds) {
   const entries = rounds
@@ -67,16 +56,20 @@ export default roundsData;
 }
 
 export default function App() {
+  const isDevBuild = import.meta.env.DEV;
   const [rounds, setRounds] = useState(initialRoundsData);
   const [devMode, setDevMode] = useState(() => {
-    if (typeof window === 'undefined') return false;
+    if (!isDevBuild || typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('dev') === 'true';
   });
 
   const [screen, setScreen] = useState('hero'); // 'hero' | 'arena' | 'debrief'
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === 'undefined') return false;
-    if (new URLSearchParams(window.location.search).get('dev') === 'true') {
+    if (
+      isDevBuild &&
+      new URLSearchParams(window.location.search).get('dev') === 'true'
+    ) {
       return false;
     }
     try {
@@ -91,8 +84,10 @@ export default function App() {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [leaderboardEntries, setLeaderboardEntries] = useState(
-    loadInitialLeaderboard
+    loadLocalLeaderboard
   );
+  const [leaderboardSource, setLeaderboardSource] = useState('local');
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
   // Active Match State
@@ -110,8 +105,9 @@ export default function App() {
 
   const currentRound = rounds[roundIndex % rounds.length] || rounds[0];
 
-  // Global Ctrl+Shift+D shortcut to toggle Dev Mode anywhere
+  // Global Ctrl+Shift+D shortcut to toggle Dev Mode in local dev builds only
   useEffect(() => {
+    if (!isDevBuild) return undefined;
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
         e.preventDefault();
@@ -124,18 +120,29 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isDevBuild]);
+
+  const refreshLeaderboard = useCallback(async () => {
+    setLeaderboardLoading(true);
+    const { entries, source } = await fetchLeaderboard();
+    setLeaderboardEntries(entries);
+    setLeaderboardSource(source);
+    setLeaderboardLoading(false);
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        LEADERBOARD_STORAGE_KEY,
-        JSON.stringify(leaderboardEntries)
-      );
-    } catch {
-      // Ignore storage quota error
+    refreshLeaderboard();
+    const unsubscribe = subscribeLeaderboard(() => {
+      refreshLeaderboard();
+    });
+    return () => unsubscribe();
+  }, [refreshLeaderboard]);
+
+  useEffect(() => {
+    if (leaderboardOpen) {
+      refreshLeaderboard();
     }
-  }, [leaderboardEntries]);
+  }, [leaderboardOpen, refreshLeaderboard]);
 
   const handleToggleMute = () => {
     const next = !isMuted;
@@ -263,8 +270,9 @@ export default function App() {
     submitTurn('timeout');
   }, [submitTurn]);
 
-  const persistMatchToLeaderboard = useCallback(() => {
+  const persistMatchToLeaderboard = useCallback(async () => {
     if (savedThisMatch || players.length === 0) return;
+    setSavedThisMatch(true);
     const sorted = [...players].sort((a, b) => b.score - a.score);
     const topPlayer = sorted[0];
     const totalAnswered = players.reduce((acc, p) => acc + p.totalAnswered, 0);
@@ -272,8 +280,7 @@ export default function App() {
     const accuracy =
       totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
 
-    const newEntry = {
-      id: `lb-local-${Date.now()}`,
+    const payload = {
       callsign:
         mode === 'coop'
           ? players[0]?.name || 'CLUB SQUAD'
@@ -287,13 +294,11 @@ export default function App() {
         1
       ),
       tierCleared: currentRound?.tier || 'Tier 1: Obvious Glitches',
-      verified: true,
     };
 
-    setLeaderboardEntries((prev) =>
-      [newEntry, ...prev].sort((a, b) => b.score - a.score).slice(0, 30)
-    );
-    setSavedThisMatch(true);
+    const { entries, source } = await submitLeaderboardEntry(payload);
+    setLeaderboardEntries(entries);
+    setLeaderboardSource(source);
   }, [
     savedThisMatch,
     players,
@@ -424,7 +429,10 @@ export default function App() {
           isMuted={isMuted}
           onToggleMute={handleToggleMute}
           devMode={devMode}
-          onToggleDevMode={() => setDevMode((prev) => !prev)}
+          canToggleDev={isDevBuild}
+          onToggleDevMode={() => {
+            if (isDevBuild) setDevMode((prev) => !prev);
+          }}
           onUpdateRound={handleUpdateRound}
           onAddDevBeacon={handleAddDevBeacon}
           onRemoveDevBeacon={handleRemoveDevBeacon}
@@ -440,6 +448,7 @@ export default function App() {
           squadScore={squadScore}
           totalRoundsPlayed={totalRounds}
           isSavedToLeaderboard={savedThisMatch}
+          leaderboardSource={leaderboardSource}
           onOpenLeaderboard={() => setLeaderboardOpen(true)}
           onReplay={() => {
             setScreen('hero');
@@ -470,6 +479,9 @@ export default function App() {
         isOpen={leaderboardOpen}
         onClose={() => setLeaderboardOpen(false)}
         entries={leaderboardEntries}
+        source={leaderboardSource}
+        isLoading={leaderboardLoading}
+        onRefresh={refreshLeaderboard}
       />
     </div>
   );

@@ -49,6 +49,7 @@ export default function ForensicArenaView({
   isMuted,
   onToggleMute,
   devMode,
+  canToggleDev = false,
   onToggleDevMode,
   onUpdateRound,
   onAddDevBeacon,
@@ -180,20 +181,22 @@ export default function ForensicArenaView({
             totalTime={totalTime}
           />
 
-          <button
-            type="button"
-            onClick={onToggleDevMode}
-            onMouseEnter={() => soundEngine.playHoverTick()}
-            className={`vision-pill flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold active:scale-95 transition-all duration-200 ${
-              devMode
-                ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
-                : 'text-white/70 hover:text-white'
-            }`}
-            title="Toggle Dev Editor (Ctrl+Shift+D)"
-          >
-            <Wrench className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">DEV</span>
-          </button>
+          {canToggleDev && (
+            <button
+              type="button"
+              onClick={onToggleDevMode}
+              onMouseEnter={() => soundEngine.playHoverTick()}
+              className={`vision-pill flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold active:scale-95 transition-all duration-200 ${
+                devMode
+                  ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
+                  : 'text-white/70 hover:text-white'
+              }`}
+              title="Toggle Dev Editor (Ctrl+Shift+D)"
+            >
+              <Wrench className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">DEV</span>
+            </button>
+          )}
 
           <button
             type="button"

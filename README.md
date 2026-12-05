@@ -62,17 +62,35 @@ This clears `public/rounds/`, converts every curated image to optimized `.webp` 
 ## Project Structure
 
 ```text
+├── netlify.toml                # Netlify build, SPA redirect & cache config
+├── supabase_setup.sql          # Supabase leaderboard table & RLS policies
 ├── my-curated-images/          # Source AI & Real images for syncing
-├── public/rounds/              # Auto-generated WebP round plates
+├── public/
+│   ├── favicon.svg             # App optical aperture icon
+│   └── rounds/                 # Auto-generated WebP round plates
 ├── scripts/
 │   └── syncCustomRounds.mjs    # Sharp-based WebP converter & roundsData generator
 └── src/
-    ├── App.jsx                 # Core game state, scoring & localStorage leaderboard
+    ├── App.jsx                 # Core game state, scoring & leaderboard sync
     ├── components/             # Intro, Hero, Setup, Rules, Arena, Viewport, Reveal & Modals
     ├── data/
     │   ├── roundsData.js       # Auto-generated round deck & beacon coordinates
-    │   └── mockLeaderboard.js  # Starter leaderboard entries
+    │   └── mockLeaderboard.js  # Offline/local fallback entries
+    ├── lib/
+    │   └── supabaseClient.js   # Supabase client initialization
     └── utils/
         ├── forensicCanvasRenderer.js # Cached Sobel edge-detection processor
+        ├── leaderboardService.js     # Cloud + localStorage leaderboard & Realtime sync
         └── soundEngine.js      # Zero-dependency Web Audio synthesizer
 ```
+
+---
+
+## Deploying to Netlify
+
+1. Run `supabase_setup.sql` once in your **Supabase Dashboard → SQL Editor**.
+2. Import this GitHub repository into **Netlify** (`netlify.toml` automatically sets `npm run build` and `dist`).
+3. In **Netlify → Site configuration → Environment variables**, add:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+4. Trigger **Deploy** — the live leaderboard will sync in real time across all player devices.
