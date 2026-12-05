@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -8,7 +8,12 @@ import {
   Target,
   Globe,
   RefreshCw,
+  Clock,
 } from 'lucide-react';
+import {
+  formatClockTime,
+  formatDuration,
+} from '../utils/leaderboardService';
 import soundEngine from '../utils/soundEngine';
 
 export default function LeaderboardDrawer({
@@ -19,13 +24,6 @@ export default function LeaderboardDrawer({
   isLoading = false,
   onRefresh,
 }) {
-  const [filterMode, setFilterMode] = useState('ALL');
-
-  const filtered = entries.filter((entry) => {
-    if (filterMode === 'ALL') return true;
-    return entry.mode?.includes('Co-Op');
-  });
-
   const isLive = source === 'supabase';
 
   return (
@@ -54,7 +52,7 @@ export default function LeaderboardDrawer({
               <div>
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
                   <Globe className="h-3.5 w-3.5" />
-                  <span>Top Teams</span>
+                  <span>Club Standings</span>
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[9px] font-bold ${
                       isLive
@@ -109,34 +107,9 @@ export default function LeaderboardDrawer({
               </div>
             </div>
 
-            {/* Filter Tabs */}
-            <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl border border-white/15 bg-white/[0.04] p-1">
-              {[
-                { id: 'ALL', label: 'All Entries' },
-                { id: 'COOP', label: 'Club Teams' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playSelectBlip();
-                    setFilterMode(tab.id);
-                  }}
-                  onMouseEnter={() => soundEngine.playHoverTick()}
-                  className={`rounded-xl py-2 text-xs font-semibold tracking-wide active:scale-95 transition-all duration-200 ${
-                    filterMode === tab.id
-                      ? 'bg-gradient-to-r from-cyan-400/25 to-violet-500/25 text-white border border-white/25 shadow-[0_0_16px_rgba(14,165,233,0.2)]'
-                      : 'text-white/55 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
             {/* Entries List */}
             <div className="mt-5 flex-1 space-y-3 overflow-y-auto pr-1">
-              {filtered.length === 0 ? (
+              {entries.length === 0 ? (
                 <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
                   <Trophy className="mx-auto mb-2 h-7 w-7 text-amber-300/70" />
                   <p className="font-display text-sm font-semibold text-white">
@@ -147,7 +120,7 @@ export default function LeaderboardDrawer({
                   </p>
                 </div>
               ) : (
-                filtered.map((item, idx) => {
+                entries.map((item, idx) => {
                   const isTop = idx === 0;
                   return (
                     <div
@@ -188,8 +161,8 @@ export default function LeaderboardDrawer({
                                 <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
                               )}
                             </div>
-                            <div className="mt-0.5 text-[11px] text-white/55">
-                              {item.mode}
+                            <div className="mt-0.5 font-mono text-[10px] text-white/50">
+                              Submitted {formatClockTime(item.createdAt)}
                             </div>
                           </div>
                         </div>
@@ -213,8 +186,9 @@ export default function LeaderboardDrawer({
                           <Flame className="h-3 w-3" />
                           {item.streak} Streak
                         </span>
-                        <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[10px] font-medium text-white/80">
-                          {item.tierCleared}
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-cyan-200">
+                          <Clock className="h-3 w-3 text-cyan-300" />
+                          {formatDuration(item.elapsedSeconds)}
                         </span>
                       </div>
                     </div>

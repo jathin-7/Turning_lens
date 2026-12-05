@@ -13,6 +13,7 @@ import soundEngine from '../utils/soundEngine';
 
 export default function ForensicRevealPanel({
   roundItem,
+  roundNumber,
   mode,
   players,
   squadScore,
@@ -62,7 +63,7 @@ export default function ForensicRevealPanel({
             </div>
             <div>
               <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-white/55">
-                Round {roundItem.id} Reveal
+                Round {roundNumber || roundItem.id} Reveal
               </div>
               <h3
                 className={`font-display text-xl font-bold tracking-wide sm:text-2xl ${

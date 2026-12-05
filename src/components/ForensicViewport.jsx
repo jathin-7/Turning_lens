@@ -7,6 +7,7 @@ import soundEngine from '../utils/soundEngine';
 
 export default function ForensicViewport({
   roundItem,
+  roundNumber,
   edgeFilterActive,
   loupeZoom,
   isRevealMode,
@@ -199,7 +200,7 @@ export default function ForensicViewport({
         {/* Top-Left Spatial Pill Tags */}
         <div className="pointer-events-none absolute top-4 left-4 flex flex-wrap items-center gap-2">
           <span className="vision-pill rounded-full px-3 py-1 font-mono text-[11px] font-semibold text-white">
-            ROUND {String(roundItem.id).padStart(2, '0')}
+            ROUND {String(roundNumber || roundItem.id).padStart(2, '0')}
           </span>
           <span className="vision-pill hidden rounded-full px-3 py-1 text-[11px] text-white/85 sm:inline-flex">
             {roundItem.title}

@@ -7,7 +7,10 @@ import {
   Check,
   Target,
   Sparkles,
+  Clock,
+  ShieldAlert,
 } from 'lucide-react';
+import { formatDuration } from '../utils/leaderboardService';
 import soundEngine from '../utils/soundEngine';
 
 export default function MissionDebriefModal({
@@ -15,6 +18,8 @@ export default function MissionDebriefModal({
   players,
   squadScore,
   totalRoundsPlayed,
+  elapsedSeconds = 0,
+  endedByHost = false,
   isSavedToLeaderboard,
   leaderboardSource = 'local',
   onOpenLeaderboard,
@@ -42,8 +47,14 @@ export default function MissionDebriefModal({
         <div className="flex items-center justify-between border-b border-white/10 pb-5">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
-              <Sparkles className="h-4 w-4" />
-              <span>Match Complete</span>
+              {endedByHost ? (
+                <ShieldAlert className="h-4 w-4 text-rose-400" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              <span>
+                {endedByHost ? 'Ended by Host • Auto-Submitted' : 'Match Complete'}
+              </span>
             </div>
             <h2 className="font-display mt-1 text-3xl font-bold text-white">
               Final Results
@@ -63,7 +74,7 @@ export default function MissionDebriefModal({
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-3">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-3.5 text-center">
             <div className="text-[11px] uppercase tracking-wider text-white/55">
               Rounds Played
@@ -79,6 +90,15 @@ export default function MissionDebriefModal({
             <div className="font-display mt-1 inline-flex items-center gap-1 text-xl font-bold text-emerald-300">
               <Target className="h-4 w-4" />
               {overallAccuracy}%
+            </div>
+          </div>
+          <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-3.5 text-center">
+            <div className="text-[11px] uppercase tracking-wider text-white/55">
+              Time Taken
+            </div>
+            <div className="font-display mt-1 inline-flex items-center gap-1 text-lg font-bold text-cyan-200">
+              <Clock className="h-4 w-4 text-cyan-300" />
+              {formatDuration(elapsedSeconds)}
             </div>
           </div>
           <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-3.5 text-center">

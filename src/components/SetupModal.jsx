@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -8,44 +8,21 @@ import {
   Layers,
   Users,
   AlertCircle,
+  Lock,
 } from 'lucide-react';
 import { roundsData } from '../data/roundsData';
 import soundEngine from '../utils/soundEngine';
-
-function buildRoundOptions(maxRounds) {
-  if (maxRounds <= 5) {
-    return [{ count: maxRounds, label: `${maxRounds} Rounds`, sub: 'Full Deck' }];
-  }
-  if (maxRounds < 15) {
-    const quick = Math.max(3, Math.floor(maxRounds / 2));
-    return [
-      { count: quick, label: `${quick} Rounds`, sub: 'Quick Party' },
-      { count: maxRounds, label: `${maxRounds} Rounds`, sub: 'Full Deck' },
-    ];
-  }
-  const mid = Math.round(maxRounds / 2);
-  return [
-    { count: 5, label: '5 Rounds', sub: 'Quick Party' },
-    { count: mid, label: `${mid} Rounds`, sub: 'Standard Game' },
-    { count: maxRounds, label: `${maxRounds} Rounds`, sub: 'Full Gauntlet' },
-  ];
-}
 
 export default function SetupModal({
   isOpen,
   onClose,
   onLaunch,
   maxRounds = roundsData.length,
+  globalEnded = false,
 }) {
-  const roundOptions = useMemo(() => buildRoundOptions(maxRounds), [maxRounds]);
-  const [totalRounds, setTotalRounds] = useState(maxRounds);
   const [teamName, setTeamName] = useState('');
   const [teamError, setTeamError] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
-
-  useEffect(() => {
-    setTotalRounds(maxRounds);
-  }, [maxRounds]);
 
   useEffect(() => {
     if (isOpen) {
@@ -55,8 +32,12 @@ export default function SetupModal({
 
   const handleStart = (e) => {
     e.preventDefault();
-    const trimmed = teamName.trim();
+    if (globalEnded) {
+      soundEngine.playTimerPulse(true);
+      return;
+    }
 
+    const trimmed = teamName.trim();
     if (!trimmed) {
       soundEngine.playTimerPulse(true);
       setTeamError(true);
@@ -67,7 +48,7 @@ export default function SetupModal({
     soundEngine.playLockInThud();
     onLaunch({
       mode: 'coop',
-      totalRounds: Math.min(totalRounds, maxRounds),
+      totalRounds: maxRounds,
       players: [
         {
           id: `team-${Date.now()}`,
@@ -110,7 +91,7 @@ export default function SetupModal({
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>Club Game Lobby</span>
+                  <span>AI Club Game Lobby</span>
                 </div>
                 <h2 className="font-display mt-1 text-2xl font-bold text-white">
                   Register Your Team
@@ -131,24 +112,41 @@ export default function SetupModal({
             </div>
 
             <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-              {/* Active Mode Banner (Squad Co-Op) */}
+              {globalEnded && (
+                <div className="flex items-center gap-3 rounded-2xl border border-rose-400/60 bg-rose-500/15 px-4 py-3 text-xs text-rose-200">
+                  <Lock className="h-4 w-4 shrink-0 text-rose-300" />
+                  <span>
+                    The host has ended the current round for everyone. Please
+                    wait for the host to start a new event.
+                  </span>
+                </div>
+              )}
+
+              {/* Active Mode Banner (Squad Co-Op • Fixed 20 Rounds) */}
               <div>
                 <label className="text-xs font-semibold uppercase tracking-widest text-white/60">
-                  Game Mode
+                  Match Format
                 </label>
-                <div className="mt-2.5 flex items-start gap-3.5 rounded-2xl border border-rose-400/65 bg-rose-500/15 p-4 shadow-[0_0_28px_rgba(244,63,94,0.2)]">
-                  <div className="rounded-2xl bg-rose-500/25 p-2.5 text-rose-300">
-                    <Shield className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="font-display font-bold text-white">
-                      Squad Co-Op (Club Mode)
+                <div className="mt-2.5 flex items-start justify-between gap-3.5 rounded-2xl border border-rose-400/65 bg-rose-500/15 p-4 shadow-[0_0_28px_rgba(244,63,94,0.2)]">
+                  <div className="flex items-start gap-3.5">
+                    <div className="rounded-2xl bg-rose-500/25 p-2.5 text-rose-300">
+                      <Shield className="h-5 w-5" />
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-white/70">
-                      Team up together with one shared squad score and climb all{' '}
-                      {maxRounds} curated rounds.
-                    </p>
+                    <div>
+                      <div className="font-display font-bold text-white">
+                        Squad Co-Op (Club Mode)
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-white/70">
+                        Every team plays all {maxRounds} rounds in a unique
+                        shuffled image order.
+                      </p>
+                    </div>
                   </div>
+
+                  <span className="vision-pill inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-bold text-cyan-200">
+                    <Layers className="h-3 w-3 text-cyan-300" />
+                    {maxRounds} ROUNDS
+                  </span>
                 </div>
               </div>
 
@@ -183,6 +181,7 @@ export default function SetupModal({
                     type="text"
                     maxLength={32}
                     autoFocus
+                    disabled={globalEnded}
                     value={teamName}
                     onChange={(e) => {
                       setTeamName(e.target.value);
@@ -191,7 +190,7 @@ export default function SetupModal({
                       }
                     }}
                     placeholder="Enter your club or team name..."
-                    className={`w-full rounded-2xl border bg-white/[0.06] px-4 py-3.5 text-base font-medium text-white placeholder-white/40 transition-all focus:outline-none ${
+                    className={`w-full rounded-2xl border bg-white/[0.06] px-4 py-3.5 text-base font-medium text-white placeholder-white/40 transition-all focus:outline-none disabled:opacity-50 ${
                       teamError
                         ? 'border-red-400/85 ring-2 ring-red-500/35'
                         : 'border-white/20 focus:border-cyan-400/75 focus:ring-2 focus:ring-cyan-400/25'
@@ -208,71 +207,30 @@ export default function SetupModal({
                   </p>
                 )}
               </div>
-
-              {/* Dynamic Round Count */}
-              <div>
-                <div className="flex items-center justify-between">
-                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-white/60">
-                    <Layers className="h-3.5 w-3.5 text-cyan-300" />
-                    Match Length
-                  </label>
-                  <span className="font-mono text-xs text-white/55">
-                    {maxRounds} Curated Images Ready
-                  </span>
-                </div>
-                <div
-                  className={`mt-2.5 grid gap-2.5 ${
-                    roundOptions.length === 1
-                      ? 'grid-cols-1'
-                      : roundOptions.length === 2
-                        ? 'grid-cols-2'
-                        : 'grid-cols-3'
-                  }`}
-                >
-                  {roundOptions.map((opt) => (
-                    <button
-                      key={opt.count}
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playSelectBlip();
-                        setTotalRounds(opt.count);
-                      }}
-                      onMouseEnter={() => soundEngine.playHoverTick()}
-                      className={`rounded-2xl border px-3 py-2.5 text-left active:scale-95 transition-all duration-200 ${
-                        totalRounds === opt.count
-                          ? 'border-cyan-400/70 bg-cyan-400/15 text-white'
-                          : 'border-white/15 bg-white/[0.04] text-white/75 hover:border-white/25'
-                      }`}
-                    >
-                      <div className="font-display text-sm font-bold">
-                        {opt.label}
-                      </div>
-                      <div className="text-[11px] text-white/55">{opt.sub}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
 
             {/* Footer CTA */}
             <div className="flex items-center justify-between border-t border-white/10 bg-black/25 px-6 py-4">
               <div className="text-xs text-white/65">
                 {teamName.trim()
-                  ? `Team: ${teamName.trim()} • ${totalRounds} Rounds`
-                  : `Team Name required • ${totalRounds} Rounds`}
+                  ? `Team: ${teamName.trim()} • ${maxRounds} Rounds`
+                  : `Team Name required • ${maxRounds} Rounds`}
               </div>
               <button
                 type="submit"
+                disabled={globalEnded}
                 onMouseEnter={() => soundEngine.playHoverTick()}
-                className={`liquid-shine-btn relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border-t border-l border-white/60 px-7 py-3 font-display text-sm font-bold tracking-wider transition-all duration-200 ${
-                  teamName.trim()
+                className={`liquid-shine-btn relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border-t border-l border-white/60 px-7 py-3 font-display text-sm font-bold tracking-wider transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  teamName.trim() && !globalEnded
                     ? 'bg-gradient-to-r from-cyan-400 via-sky-400 to-rose-400 text-slate-950 shadow-[0_10px_30px_rgba(14,165,233,0.4)] hover:brightness-110 active:scale-95'
                     : 'bg-white/15 text-white/65 hover:bg-white/20 active:scale-95'
                 }`}
               >
                 <Play
                   className={`h-4 w-4 ${
-                    teamName.trim() ? 'fill-slate-950' : 'fill-white/65'
+                    teamName.trim() && !globalEnded
+                      ? 'fill-slate-950'
+                      : 'fill-white/65'
                   }`}
                 />
                 START GAME

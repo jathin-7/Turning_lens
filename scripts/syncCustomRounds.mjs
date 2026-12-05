@@ -30,6 +30,15 @@ function detectIsSynthetic(filename) {
   );
 }
 
+function detectIsHard(filename) {
+  const lower = filename.toLowerCase();
+  return (
+    lower.includes('confus') ||
+    lower.includes('confues') ||
+    lower.includes('hard')
+  );
+}
+
 function seededShuffle(items, seed = 42) {
   const arr = [...items];
   let s = seed;
@@ -130,7 +139,8 @@ async function main() {
 
   for (const file of rawFiles) {
     const isSynthetic = detectIsSynthetic(file);
-    const entry = { file, isSynthetic };
+    const isHard = detectIsHard(file);
+    const entry = { file, isSynthetic, isHard };
     if (isSynthetic) aiItems.push(entry);
     else realItems.push(entry);
   }
@@ -167,6 +177,7 @@ async function main() {
       tier: tierMeta.label,
       imageUrl: `/rounds/${destName}`,
       isSynthetic: item.isSynthetic,
+      isHard: item.isHard,
       timeLimit: tierMeta.timeLimit,
       title: `Exhibit ${padded}`,
       explanation: item.isSynthetic
@@ -190,6 +201,7 @@ async function main() {
     tier: ${JSON.stringify(cleanRound.tier)},
     imageUrl: ${JSON.stringify(cleanRound.imageUrl)},
     isSynthetic: ${cleanRound.isSynthetic},
+    isHard: ${cleanRound.isHard},
     timeLimit: ${cleanRound.timeLimit},
     title: ${JSON.stringify(cleanRound.title)},
     explanation: ${JSON.stringify(cleanRound.explanation)},

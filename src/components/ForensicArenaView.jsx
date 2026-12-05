@@ -271,6 +271,7 @@ export default function ForensicArenaView({
 
         <ForensicViewport
           roundItem={roundItem}
+          roundNumber={roundIndex + 1}
           edgeFilterActive={edgeFilterActive}
           loupeZoom={loupeZoom}
           isRevealMode={phase === 'reveal'}
@@ -437,6 +438,7 @@ export default function ForensicArenaView({
         {phase === 'reveal' ? (
           <ForensicRevealPanel
             roundItem={roundItem}
+            roundNumber={roundIndex + 1}
             mode={mode}
             players={players}
             squadScore={squadScore}

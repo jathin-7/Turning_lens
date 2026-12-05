@@ -11,6 +11,7 @@ import {
   Zap,
   Aperture,
   Film,
+  ShieldAlert,
 } from 'lucide-react';
 import SpatialGlassCard from './SpatialGlassCard';
 import { roundsData } from '../data/roundsData';
@@ -26,12 +27,14 @@ const LOBBY_AVATARS = [
 export default function HeroLandingView({
   onOpenSetup,
   onOpenLeaderboard,
+  onOpenAdmin,
   onReplayIntro,
   isMuted,
   onToggleMute,
 }) {
   // Live visual sample for the Interactive Mini-Lens Bento tile
   const sampleImageUrl = roundsData[0]?.imageUrl || '/rounds/01.webp';
+  const matchRoundCount = Math.min(20, roundsData.length);
 
   return (
     <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-between px-4 pt-5 pb-8 sm:px-8 lg:px-10">
@@ -64,6 +67,21 @@ export default function HeroLandingView({
           >
             <Trophy className="h-4 w-4 text-amber-300" />
             <span>Leaderboard</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.unlock();
+              soundEngine.playSelectBlip();
+              onOpenAdmin?.();
+            }}
+            onMouseEnter={() => soundEngine.playHoverTick()}
+            className="vision-pill flex h-10 w-10 items-center justify-center rounded-full text-white/75 hover:bg-white/[0.12] hover:text-amber-300 active:scale-95 transition-all duration-200"
+            aria-label="Host Admin Portal"
+            title="Host Admin Portal"
+          >
+            <ShieldAlert className="h-4 w-4" />
           </button>
 
           <button
@@ -108,7 +126,7 @@ export default function HeroLandingView({
           className="vision-pill mb-6 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold tracking-[0.18em] text-white/95 shadow-[0_0_32px_rgba(79,29,150,0.45)]"
         >
           <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-          <span>REALITY OR ILLUSION? • {roundsData.length} ROUNDS</span>
+          <span>REALITY OR ILLUSION? • {matchRoundCount} ROUNDS</span>
         </motion.div>
 
         {/* Giant Liquid-Glass Display Title with Deep 3D Shadow Contrast */}
@@ -361,7 +379,7 @@ export default function HeroLandingView({
               <div className="flex items-start justify-between">
                 <div>
                   <div className="font-display text-base font-bold text-white">
-                    {roundsData.length}-Round Challenge
+                    {matchRoundCount}-Round Challenge
                   </div>
                   <p className="text-xs text-white/60">
                     Clean scoring • Zero negative points
@@ -392,7 +410,7 @@ export default function HeroLandingView({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] font-medium">
                   <span className="text-white/75">
-                    {roundsData.length} Escalating Levels
+                    {matchRoundCount} Escalating Levels
                   </span>
                   <span className="font-mono text-emerald-300">
                     0 Penalty
