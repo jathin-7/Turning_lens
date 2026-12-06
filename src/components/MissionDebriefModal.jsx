@@ -2,13 +2,13 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import {
   Trophy,
-  RotateCcw,
   Home,
   Check,
   Target,
   Sparkles,
   Clock,
   ShieldAlert,
+  Lock,
 } from 'lucide-react';
 import { formatDuration } from '../utils/leaderboardService';
 import soundEngine from '../utils/soundEngine';
@@ -23,7 +23,6 @@ export default function MissionDebriefModal({
   isSavedToLeaderboard,
   leaderboardSource = 'local',
   onOpenLeaderboard,
-  onReplay,
   onExitHome,
 }) {
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
@@ -165,7 +164,15 @@ export default function MissionDebriefModal({
           ))}
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-4 flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs text-white/70">
+          <Lock className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+          <span>
+            Each team can play once. Contact the host if a technical error
+            occurred and you need a reset.
+          </span>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <button
             type="button"
             onClick={() => {
@@ -173,23 +180,10 @@ export default function MissionDebriefModal({
               onOpenLeaderboard();
             }}
             onMouseEnter={() => soundEngine.playHoverTick()}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-cyan-300/50 bg-cyan-400/15 px-4 py-3 font-display text-xs font-bold tracking-wider text-cyan-200 hover:bg-cyan-400/25 active:scale-95 transition-all duration-200"
+            className="liquid-shine-btn relative inline-flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-rose-400 px-4 py-3 font-display text-xs font-bold tracking-wider text-slate-950 hover:brightness-110 active:scale-95 transition-all duration-200"
           >
             <Trophy className="h-4 w-4" />
             VIEW LEADERBOARD
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playSelectBlip(1);
-              onReplay();
-            }}
-            onMouseEnter={() => soundEngine.playHoverTick()}
-            className="liquid-shine-btn relative inline-flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-rose-400 px-4 py-3 font-display text-xs font-bold tracking-wider text-slate-950 hover:brightness-110 active:scale-95 transition-all duration-200"
-          >
-            <RotateCcw className="h-4 w-4" />
-            PLAY AGAIN
           </button>
 
           <button
@@ -199,7 +193,7 @@ export default function MissionDebriefModal({
               onExitHome();
             }}
             onMouseEnter={() => soundEngine.playHoverTick()}
-            className="vision-pill inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-display text-xs font-bold tracking-wider text-white/80 hover:text-white active:scale-95 transition-all duration-200"
+            className="vision-pill inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-display text-xs font-bold tracking-wider text-white/85 hover:text-white active:scale-95 transition-all duration-200"
           >
             <Home className="h-4 w-4" />
             HOME

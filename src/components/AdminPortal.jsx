@@ -26,6 +26,7 @@ import {
   fetchGameControl,
   formatClockTime,
   formatDuration,
+  resetTeamForReplay,
   setGlobalGameEnded,
   subscribeActiveSessions,
 } from '../utils/leaderboardService';
@@ -50,6 +51,8 @@ export default function AdminPortal({
   const [loading, setLoading] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmReplayId, setConfirmReplayId] = useState(null);
+  const [resettingId, setResettingId] = useState(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const loadAll = async () => {
@@ -141,6 +144,20 @@ export default function AdminPortal({
     loadAll();
   };
 
+  const handleGrantReplay = async (session) => {
+    if (confirmReplayId !== session.id) {
+      soundEngine.playSelectBlip(1);
+      setConfirmReplayId(session.id);
+      return;
+    }
+    soundEngine.playLockInThud();
+    setConfirmReplayId(null);
+    setResettingId(session.id);
+    await resetTeamForReplay(session);
+    setResettingId(null);
+    loadAll();
+  };
+
   const computeLiveElapsed = (sess) => {
     if (sess.status !== 'playing' || !sess.startedAt) {
       return sess.elapsedSeconds || 0;
@@ -152,14 +169,38 @@ export default function AdminPortal({
     return Math.max(sess.elapsedSeconds || 0, delta);
   };
 
-  const playingCount = sessions.filter((s) => s.status === 'playing').length;
-  const finishedCount = sessions.filter((s) => s.status === 'finished').length;
+  const sessionNameSet = new Set(
+    sessions.map((s) => String(s.teamName || '').trim().toLowerCase())
+  );
+  const leaderboardOnlyRows = leaderboardEntries
+    .filter(
+      (l) => !sessionNameSet.has(String(l.callsign || '').trim().toLowerCase())
+    )
+    .map((l) => ({
+      id: `lb-only-${l.id}`,
+      teamName: l.callsign,
+      currentRound: 20,
+      totalRounds: 20,
+      score: l.score || 0,
+      correctCount: Math.round(((l.accuracy || 0) / 100) * 20),
+      streak: l.streak || 0,
+      status: 'finished',
+      elapsedSeconds: l.elapsedSeconds || 0,
+      startedAt: l.createdAt,
+    }));
+  const allStandings = [...sessions, ...leaderboardOnlyRows].sort((a, b) => {
+    const scoreDiff = (b.score || 0) - (a.score || 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    return (a.elapsedSeconds || 0) - (b.elapsedSeconds || 0);
+  });
+
+  const playingCount = allStandings.filter((s) => s.status === 'playing').length;
+  const finishedCount = allStandings.filter((s) => s.status === 'finished').length;
   const topScore = Math.max(
     0,
-    ...sessions.map((s) => s.score || 0),
-    ...leaderboardEntries.map((l) => l.score || 0)
+    ...allStandings.map((s) => s.score || 0)
   );
-  const topThree = sessions.slice(0, 3);
+  const topThree = allStandings.slice(0, 3);
   const liveClock = new Date(nowMs).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -514,7 +555,7 @@ export default function AdminPortal({
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-cyan-300" />
                     <h2 className="font-display text-lg font-bold tracking-wide text-white">
-                      Live Team Standings ({sessions.length})
+                      Live Team Standings ({allStandings.length})
                     </h2>
                   </div>
                   <span className="font-mono text-xs text-white/55">
@@ -522,7 +563,7 @@ export default function AdminPortal({
                   </span>
                 </div>
 
-                {sessions.length === 0 ? (
+                {allStandings.length === 0 ? (
                   <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/[0.02] p-10 text-center">
                     <Trophy className="mb-3 h-10 w-10 text-amber-300/60" />
                     <div className="font-display text-xl font-bold text-white">
@@ -547,11 +588,15 @@ export default function AdminPortal({
                           <th className="px-5 py-3.5">Points</th>
                           <th className="px-5 py-3.5">Time</th>
                           <th className="px-5 py-3.5">Started</th>
+                          <th className="px-5 py-3.5 text-right">Host Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/[0.07] text-sm">
-                        {sessions.map((s, idx) => {
+                        {allStandings.map((s, idx) => {
                           const isPlaying = s.status === 'playing';
+                          const isLobby = s.status === 'lobby';
+                          const isConfirmingReplay = confirmReplayId === s.id;
+                          const isResetting = resettingId === s.id;
                           const pct = Math.min(
                             100,
                             Math.round(
@@ -574,13 +619,19 @@ export default function AdminPortal({
                                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-bold ${
                                     isPlaying
                                       ? 'border border-cyan-300/50 bg-cyan-400/15 text-cyan-200'
-                                      : 'border border-emerald-300/50 bg-emerald-500/15 text-emerald-200'
+                                      : isLobby
+                                        ? 'border border-amber-300/50 bg-amber-400/15 text-amber-200'
+                                        : 'border border-emerald-300/50 bg-emerald-500/15 text-emerald-200'
                                   }`}
                                 >
                                   {isPlaying && (
                                     <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" />
                                   )}
-                                  {isPlaying ? 'PLAYING' : 'FINISHED'}
+                                  {isPlaying
+                                    ? 'PLAYING'
+                                    : isLobby
+                                      ? 'SIGNED IN'
+                                      : 'FINISHED'}
                                 </span>
                               </td>
                               <td className="px-5 py-3.5">
@@ -610,6 +661,28 @@ export default function AdminPortal({
                               </td>
                               <td className="px-5 py-3.5 font-mono text-xs text-white/55">
                                 {formatClockTime(s.startedAt)}
+                              </td>
+                              <td className="px-5 py-3.5 text-right">
+                                <button
+                                  type="button"
+                                  disabled={isResetting}
+                                  onClick={() => handleGrantReplay(s)}
+                                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] font-bold active:scale-95 transition-all disabled:opacity-50 ${
+                                    isConfirmingReplay
+                                      ? 'border-amber-300 bg-amber-400 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.55)]'
+                                      : 'border-white/20 bg-white/[0.06] text-white/80 hover:border-amber-300/60 hover:text-amber-200'
+                                  }`}
+                                  title="Delete previous score/session and allow this team to sign in and play again"
+                                >
+                                  <RotateCcw className="h-3 w-3" />
+                                  <span>
+                                    {isResetting
+                                      ? 'Resetting...'
+                                      : isConfirmingReplay
+                                        ? 'Delete & Unlock?'
+                                        : 'Give Replay'}
+                                  </span>
+                                </button>
                               </td>
                             </tr>
                           );

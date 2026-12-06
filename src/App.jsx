@@ -17,6 +17,7 @@ import {
   fetchGameControl,
   fetchLeaderboard,
   loadLocalLeaderboard,
+  releaseLobbySession,
   submitLeaderboardEntry,
   subscribeGameControl,
   subscribeLeaderboard,
@@ -342,6 +343,7 @@ export default function App() {
   useEffect(() => {
     if (!globalControl?.isEnded) return;
     if (rulesOpen) {
+      releaseLobbySession(pendingConfig?.sessionId);
       setRulesOpen(false);
       setPendingConfig(null);
     }
@@ -388,7 +390,7 @@ export default function App() {
     }
 
     const shuffled = buildShuffledDeckForMatch(rounds, MATCH_ROUND_LIMIT);
-    const sid = createSessionUuid();
+    const sid = pendingConfig.sessionId || createSessionUuid();
     const startedIso = new Date().toISOString();
 
     sessionIdRef.current = sid;
@@ -693,10 +695,6 @@ export default function App() {
           isSavedToLeaderboard={savedThisMatch}
           leaderboardSource={leaderboardSource}
           onOpenLeaderboard={() => setLeaderboardOpen(true)}
-          onReplay={() => {
-            setScreen('hero');
-            setSetupOpen(true);
-          }}
           onExitHome={() => setScreen('hero')}
         />
       )}
@@ -713,6 +711,8 @@ export default function App() {
         isOpen={rulesOpen}
         config={pendingConfig}
         onBack={() => {
+          releaseLobbySession(pendingConfig?.sessionId);
+          setPendingConfig(null);
           setRulesOpen(false);
           setSetupOpen(true);
         }}

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { roundsData } from '../data/roundsData';
 import { authenticateTeam, REGISTERED_TEAMS } from '../data/teamsData';
+import { claimTeamLoginSession } from '../utils/leaderboardService';
 import soundEngine from '../utils/soundEngine';
 
 export default function SetupModal({
@@ -28,6 +29,7 @@ export default function SetupModal({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
 
   useEffect(() => {
@@ -35,12 +37,13 @@ export default function SetupModal({
       setAuthError('');
       setPassword('');
       setShowPassword(false);
+      setIsSubmitting(false);
     }
   }, [isOpen]);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (globalEnded) {
+    if (globalEnded || isSubmitting) {
       soundEngine.playTimerPulse(true);
       return;
     }
@@ -67,10 +70,25 @@ export default function SetupModal({
       return;
     }
 
+    setIsSubmitting(true);
+    const claim = await claimTeamLoginSession(matchedTeam, maxRounds);
+    setIsSubmitting(false);
+
+    if (!claim.ok) {
+      soundEngine.playTimerPulse(true);
+      setAuthError(
+        claim.message ||
+          'This team is already logged in or has already played.'
+      );
+      setShakeKey((k) => k + 1);
+      return;
+    }
+
     soundEngine.playLockInThud();
     onLaunch({
       mode: 'coop',
       totalRounds: maxRounds,
+      sessionId: claim.sessionId,
       teamMeta: matchedTeam,
       players: [
         {
@@ -90,7 +108,10 @@ export default function SetupModal({
   };
 
   const readyToSubmit =
-    Boolean(identifier.trim()) && Boolean(password.trim()) && !globalEnded;
+    Boolean(identifier.trim()) &&
+    Boolean(password.trim()) &&
+    !globalEnded &&
+    !isSubmitting;
 
   return (
     <AnimatePresence>
@@ -284,7 +305,7 @@ export default function SetupModal({
               </div>
               <button
                 type="submit"
-                disabled={globalEnded}
+                disabled={globalEnded || isSubmitting}
                 onMouseEnter={() => soundEngine.playHoverTick()}
                 className={`liquid-shine-btn relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-full border-t border-l border-white/60 px-7 py-3 font-display text-sm font-bold tracking-wider transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto ${
                   readyToSubmit
@@ -293,7 +314,7 @@ export default function SetupModal({
                 }`}
               >
                 <LogIn className="h-4 w-4" />
-                SIGN IN & PLAY
+                {isSubmitting ? 'CHECKING LOCK...' : 'SIGN IN & PLAY'}
               </button>
             </div>
           </motion.form>

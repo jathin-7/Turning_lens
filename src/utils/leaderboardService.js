@@ -4,6 +4,24 @@ export const LEADERBOARD_STORAGE_KEY = 'turing_lens_leaderboard';
 export const SESSIONS_STORAGE_KEY = 'turing_lens_active_sessions';
 export const CONTROL_STORAGE_KEY = 'turing_lens_game_control';
 
+/**
+ * Generates a deterministic UUID from a CSV Team ID (e.g. "T001") so
+ * Postgres primary-key uniqueness on `active_sessions.id` atomically prevents
+ * two devices from claiming the same team at once.
+ */
+export function teamIdToSessionUuid(teamId = '') {
+  const clean = String(teamId || '').trim().toUpperCase();
+  const digits = clean.replace(/[^0-9]/g, '');
+  if (digits) {
+    return `00000000-0000-4000-8000-${digits.padStart(12, '0').slice(-12)}`;
+  }
+  let hash = 0;
+  for (let i = 0; i < clean.length; i++) {
+    hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+  }
+  return `00000000-0000-4000-8000-${hash.toString(16).padStart(12, '0').slice(-12)}`;
+}
+
 const LEGACY_MOCK_IDS = new Set([
   'lb-1',
   'lb-2',
@@ -326,6 +344,187 @@ export async function fetchActiveSessions() {
     return { sessions: data.map(mapSessionFromDb), source: 'supabase' };
   } catch {
     return { sessions: local, source: 'local' };
+  }
+}
+
+export async function claimTeamLoginSession(team, totalRounds = 20) {
+  if (!team?.teamId || !team?.teamName) {
+    return { ok: false, message: 'Invalid team details.' };
+  }
+
+  const sessionId = teamIdToSessionUuid(team.teamId);
+  const nowIso = new Date().toISOString();
+  const teamNameLower = team.teamName.trim().toLowerCase();
+
+  // Check local state first
+  const localLb = loadLocalLeaderboard();
+  if (localLb.some((e) => String(e.callsign || '').trim().toLowerCase() === teamNameLower)) {
+    return {
+      ok: false,
+      reason: 'already_played',
+      message:
+        'This team has already submitted a score. Ask the host in the Admin Portal if you need another chance.',
+    };
+  }
+
+  const localSess = loadLocalSessions();
+  if (
+    localSess.some(
+      (s) =>
+        s.id === sessionId ||
+        String(s.teamName || '').trim().toLowerCase() === teamNameLower
+    )
+  ) {
+    return {
+      ok: false,
+      reason: 'already_active',
+      message:
+        'This team is already logged in on another device or has already played. Ask the host if you need a reset.',
+    };
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      // 1. Ensure team has not already submitted to leaderboard
+      const { data: lbRows, error: lbErr } = await supabase
+        .from('leaderboard')
+        .select('id, callsign')
+        .ilike('callsign', team.teamName.trim())
+        .limit(1);
+
+      if (!lbErr && Array.isArray(lbRows) && lbRows.length > 0) {
+        return {
+          ok: false,
+          reason: 'already_played',
+          message:
+            'This team has already played and submitted to the leaderboard. Ask the host if an error occurred and you need a replay.',
+        };
+      }
+
+      // 2. Also ensure no legacy session exists under same team name
+      const { data: nameRows, error: nameErr } = await supabase
+        .from('active_sessions')
+        .select('id, status')
+        .ilike('team_name', team.teamName.trim())
+        .limit(1);
+
+      if (!nameErr && Array.isArray(nameRows) && nameRows.length > 0) {
+        return {
+          ok: false,
+          reason: 'already_active',
+          message:
+            nameRows[0].status === 'finished'
+              ? 'This team has already finished the match. Ask the host to reset your attempt if needed.'
+              : 'This team is already logged in on another device. Only one login per team is allowed.',
+        };
+      }
+
+      // 3. Atomic INSERT with deterministic primary key `sessionId`
+      const { error: insertErr } = await supabase.from('active_sessions').insert({
+        id: sessionId,
+        team_name: String(team.teamName).slice(0, 40),
+        current_round: 1,
+        total_rounds: Math.max(1, Math.round(Number(totalRounds) || 20)),
+        score: 0,
+        correct_count: 0,
+        streak: 0,
+        status: 'lobby',
+        elapsed_seconds: 0,
+        started_at: nowIso,
+        updated_at: nowIso,
+      });
+
+      if (insertErr) {
+        return {
+          ok: false,
+          reason: 'already_active',
+          message:
+            'This team is already logged in or has already played. Only one active login per team is allowed.',
+        };
+      }
+    } catch {
+      // Allow local fallback only if Supabase request itself threw network error
+    }
+  }
+
+  // Mirror lock locally as well
+  saveLocalSessions([
+    {
+      id: sessionId,
+      teamName: team.teamName,
+      currentRound: 1,
+      totalRounds,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      status: 'lobby',
+      elapsedSeconds: 0,
+      startedAt: nowIso,
+      updatedAt: nowIso,
+    },
+    ...localSess.filter((s) => s.id !== sessionId),
+  ]);
+
+  return { ok: true, sessionId };
+}
+
+export async function releaseLobbySession(sessionId) {
+  if (!sessionId) return;
+  const remaining = loadLocalSessions().filter(
+    (s) => !(s.id === sessionId && s.status === 'lobby')
+  );
+  saveLocalSessions(remaining);
+
+  if (!isSupabaseConfigured || !supabase) return;
+  try {
+    await supabase
+      .from('active_sessions')
+      .delete()
+      .eq('id', sessionId)
+      .eq('status', 'lobby');
+  } catch {
+    // Ignore cleanup error
+  }
+}
+
+export async function resetTeamForReplay(session) {
+  if (!session?.id && !session?.teamName) return false;
+  const targetName = String(session.teamName || '').trim();
+  const targetNameLower = targetName.toLowerCase();
+
+  // Clear local mirrors
+  saveLocalSessions(
+    loadLocalSessions().filter(
+      (s) =>
+        s.id !== session.id &&
+        String(s.teamName || '').trim().toLowerCase() !== targetNameLower
+    )
+  );
+  saveLocalLeaderboard(
+    loadLocalLeaderboard().filter(
+      (e) => String(e.callsign || '').trim().toLowerCase() !== targetNameLower
+    )
+  );
+
+  if (!isSupabaseConfigured || !supabase) return true;
+
+  try {
+    const ops = [];
+    if (session.id && !String(session.id).startsWith('lb-only-')) {
+      ops.push(supabase.from('active_sessions').delete().eq('id', session.id));
+    }
+    if (targetName) {
+      ops.push(
+        supabase.from('active_sessions').delete().ilike('team_name', targetName)
+      );
+      ops.push(
+        supabase.from('leaderboard').delete().ilike('callsign', targetName)
+      );
+    }
+    await Promise.all(ops);
+    return true;
+  } catch {
+    return false;
   }
 }
 
