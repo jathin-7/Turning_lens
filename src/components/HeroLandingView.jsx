@@ -317,10 +317,10 @@ export default function HeroLandingView({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-display text-base font-bold text-white">
-                    Club Team Lobby
+                    Official Team Login
                   </div>
                   <p className="text-xs text-white/60">
-                    Squad Co-Op • Register Your Team
+                    Squad Co-Op • Verified Club Teams Only
                   </p>
                 </div>
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-rose-300">
@@ -359,8 +359,8 @@ export default function HeroLandingView({
               </div>
 
               <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs">
-                <span className="text-white/70">Club Games Team Mode</span>
-                <span className="font-semibold text-cyan-300">Enter Team Name →</span>
+                <span className="text-white/70">Registered Teams Portal</span>
+                <span className="font-semibold text-cyan-300">Team Sign In →</span>
               </div>
             </div>
           </SpatialGlassCard>

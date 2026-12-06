@@ -50,6 +50,7 @@ export default function RulesBriefingModal({
 }) {
   if (!config) return null;
   const teamName = config.players?.[0]?.name || 'Team';
+  const teamMeta = config.teamMeta;
 
   return (
     <AnimatePresence>
@@ -73,12 +74,18 @@ export default function RulesBriefingModal({
             <div className="border-b border-white/10 px-4 py-4 sm:px-6 sm:py-5">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>Quick Rules • {teamName}</span>
+                <span>
+                  {teamMeta?.teamId ? `${teamMeta.teamId} • ` : ''}
+                  {teamName}
+                </span>
               </div>
               <h2 className="font-display mt-1 text-xl font-bold text-white sm:text-2xl">
                 How to Play
               </h2>
               <p className="mt-1 text-xs text-white/65">
+                {teamMeta?.leader
+                  ? `Signed in as ${teamMeta.leader} (${teamMeta.regNo}) • `
+                  : ''}
                 {config.totalRounds} rounds ahead. Read the 4 simple rules and
                 begin when ready!
               </p>

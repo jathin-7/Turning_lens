@@ -529,9 +529,9 @@ export default function AdminPortal({
                       Waiting for Teams to Join
                     </div>
                     <p className="mt-1.5 max-w-md text-sm text-white/55">
-                      As soon as teams register their Team Name and start Round
-                      1, their progress, points, correct count, and live timer
-                      appear here on the projector.
+                      As soon as teams sign in and start Round 1, their
+                      progress, points, correct count, and live timer appear
+                      here on the projector.
                     </p>
                   </div>
                 ) : (
