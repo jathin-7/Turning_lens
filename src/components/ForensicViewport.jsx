@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScanEye, ZoomIn, Crosshair, MapPin, Check } from 'lucide-react';
 import { computeEdgeFilterFromUrl } from '../utils/forensicCanvasRenderer';
+import { isImageReady } from '../utils/imagePreloader';
 import ResultGlyph from './ResultGlyph';
 import soundEngine from '../utils/soundEngine';
 
@@ -14,10 +15,12 @@ export default function ForensicViewport({
   roundOutcome = null,
   activeBeaconIndex,
   onSelectBeacon,
+  onImageReadyChange,
   devMode = false,
   onAddDevBeacon,
 }) {
   const containerRef = useRef(null);
+  const imgRef = useRef(null);
   const loupeRef = useRef(null);
   const coordRef = useRef(null);
   const rafRef = useRef(null);
@@ -27,10 +30,28 @@ export default function ForensicViewport({
 
   const [loupeVisible, setLoupeVisible] = useState(false);
   const [edgeUrl, setEdgeUrl] = useState(null);
+  const [imageReady, setImageReady] = useState(() =>
+    isImageReady(roundItem.imageUrl)
+  );
   const [dims, setDims] = useState({ width: 1280, height: 760 });
   const [devPin, setDevPin] = useState(null);
   const [devToast, setDevToast] = useState(null);
   const [showOutcomeBurst, setShowOutcomeBurst] = useState(false);
+
+  useEffect(() => {
+    const preloaded = isImageReady(roundItem.imageUrl);
+    setImageReady(preloaded);
+    onImageReadyChange?.(preloaded);
+    setEdgeUrl(null);
+  }, [roundItem.imageUrl, onImageReadyChange]);
+
+  useEffect(() => {
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0 && !imageReady) {
+      setImageReady(true);
+      onImageReadyChange?.(true);
+    }
+  }, [roundItem.imageUrl, imageReady, onImageReadyChange]);
 
   useEffect(() => {
     if (!isRevealMode || (roundOutcome !== 'correct' && roundOutcome !== 'wrong')) {
@@ -42,16 +63,17 @@ export default function ForensicViewport({
     return () => clearTimeout(timer);
   }, [isRevealMode, roundOutcome, roundItem.id]);
 
+  // Only compute Sobel Edge Filter when the user actually toggles Edge Lens ON
   useEffect(() => {
+    if (!edgeFilterActive) return undefined;
     let cancelled = false;
-    setEdgeUrl(null);
     computeEdgeFilterFromUrl(roundItem.imageUrl).then((url) => {
       if (!cancelled && url) setEdgeUrl(url);
     });
     return () => {
       cancelled = true;
     };
-  }, [roundItem.imageUrl]);
+  }, [edgeFilterActive, roundItem.imageUrl]);
 
   useEffect(() => {
     return () => {
@@ -177,10 +199,18 @@ export default function ForensicViewport({
         }`}
       >
         <img
+          key={roundItem.id}
+          ref={imgRef}
           src={activeSrc}
           alt={roundItem.title}
           draggable={false}
+          decoding="async"
+          fetchPriority="high"
           onLoad={(e) => {
+            if (!imageReady) {
+              setImageReady(true);
+              onImageReadyChange?.(true);
+            }
             if (e.currentTarget.naturalWidth) {
               setDims({
                 width: e.currentTarget.naturalWidth,
@@ -188,7 +218,9 @@ export default function ForensicViewport({
               });
             }
           }}
-          className={`h-full w-full object-cover transition-[filter] duration-300 ${
+          className={`h-full w-full object-cover transition-[filter,opacity] duration-200 ${
+            imageReady ? 'opacity-100' : 'opacity-40'
+          } ${
             usingCssContrastFallback
               ? 'contrast-175 brightness-115 saturate-150'
               : edgeFilterActive
@@ -196,6 +228,15 @@ export default function ForensicViewport({
                 : ''
           }`}
         />
+
+        {!imageReady && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#0B0914]/45 backdrop-blur-xs">
+            <div className="vision-pill inline-flex items-center gap-2.5 rounded-full px-4 py-2 font-mono text-xs font-semibold text-cyan-200">
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-cyan-300 border-t-transparent" />
+              <span>Loading exhibit...</span>
+            </div>
+          </div>
+        )}
 
         {/* Top-Left Spatial Pill Tags */}
         <div className="pointer-events-none absolute top-4 left-4 flex flex-wrap items-center gap-2">

@@ -21,6 +21,7 @@ import {
 import CircularTimer from './CircularTimer';
 import ForensicViewport from './ForensicViewport';
 import ForensicRevealPanel from './ForensicRevealPanel';
+import { isImageReady } from '../utils/imagePreloader';
 import soundEngine from '../utils/soundEngine';
 
 function getTierAccent(tierLabel = '') {
@@ -65,14 +66,18 @@ export default function ForensicArenaView({
   const [loupeZoom, setLoupeZoom] = useState(2.5);
   const [activeBeaconIndex, setActiveBeaconIndex] = useState(0);
   const [copiedRoundsFile, setCopiedRoundsFile] = useState(false);
+  const [imageReady, setImageReady] = useState(() =>
+    isImageReady(roundItem.imageUrl)
+  );
 
   useEffect(() => {
     setTimeLeft(totalTime);
     setActiveBeaconIndex(0);
-  }, [roundItem.id, turnIndex, totalTime]);
+    setImageReady(isImageReady(roundItem.imageUrl));
+  }, [roundItem.id, roundItem.imageUrl, turnIndex, totalTime]);
 
   useEffect(() => {
-    if (phase !== 'inspect' || devMode) return undefined;
+    if (phase !== 'inspect' || devMode || !imageReady) return undefined;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
@@ -92,7 +97,7 @@ export default function ForensicArenaView({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [phase, devMode, roundItem.id, turnIndex, onTimeoutTurn]);
+  }, [phase, devMode, imageReady, roundItem.id, turnIndex, onTimeoutTurn]);
 
   const activePlayer = players[turnIndex] || players[0];
 
@@ -278,6 +283,7 @@ export default function ForensicArenaView({
           roundOutcome={roundOutcome}
           activeBeaconIndex={activeBeaconIndex}
           onSelectBeacon={setActiveBeaconIndex}
+          onImageReadyChange={setImageReady}
           devMode={devMode}
           onAddDevBeacon={(coords) => onAddDevBeacon(roundItem.id, coords)}
         />

@@ -154,6 +154,7 @@ async function main() {
   }
 
   const rounds = [];
+  const assetVersion = Date.now().toString(36);
 
   for (let i = 0; i < ordered.length; i++) {
     const roundNumber = i + 1;
@@ -165,8 +166,8 @@ async function main() {
 
     await sharp(srcPath)
       .rotate()
-      .resize({ width: 1600, height: 1200, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 90 })
+      .resize({ width: 1400, height: 1050, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 82, effort: 5 })
       .toFile(destPath);
 
     const tierMeta = getTierMeta(i, ordered.length);
@@ -175,7 +176,7 @@ async function main() {
       id: roundNumber,
       sourceFile: item.file,
       tier: tierMeta.label,
-      imageUrl: `/rounds/${destName}`,
+      imageUrl: `/rounds/${destName}?v=${assetVersion}`,
       isSynthetic: item.isSynthetic,
       isHard: item.isHard,
       timeLimit: tierMeta.timeLimit,

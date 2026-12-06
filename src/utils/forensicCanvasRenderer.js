@@ -17,8 +17,8 @@ export function computeEdgeFilterFromUrl(imageUrl) {
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
-        const w = Math.min(1280, img.naturalWidth || 1280);
-        const h = Math.min(760, img.naturalHeight || 760);
+        const w = Math.min(960, img.naturalWidth || 960);
+        const h = Math.min(570, img.naturalHeight || 570);
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
@@ -65,7 +65,7 @@ export function computeEdgeFilterFromUrl(imageUrl) {
         }
 
         ctx.putImageData(out, 0, 0);
-        const dataUrl = canvas.toDataURL('image/webp', 0.9);
+        const dataUrl = canvas.toDataURL('image/webp', 0.85);
         edgeCache.set(imageUrl, dataUrl);
         resolve(dataUrl);
       } catch {

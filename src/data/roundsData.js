@@ -26,7 +26,7 @@ export const roundsData = [
   {
     id: 1,
     tier: "Tier 1: Obvious Glitches",
-    imageUrl: "/rounds/01.webp",
+    imageUrl: "/rounds/01.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 25,
@@ -38,7 +38,7 @@ export const roundsData = [
   {
     id: 2,
     tier: "Tier 1: Obvious Glitches",
-    imageUrl: "/rounds/02.webp",
+    imageUrl: "/rounds/02.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: true,
     timeLimit: 25,
@@ -50,7 +50,7 @@ export const roundsData = [
   {
     id: 3,
     tier: "Tier 1: Obvious Glitches",
-    imageUrl: "/rounds/03.webp",
+    imageUrl: "/rounds/03.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 25,
@@ -62,7 +62,7 @@ export const roundsData = [
   {
     id: 4,
     tier: "Tier 1: Obvious Glitches",
-    imageUrl: "/rounds/04.webp",
+    imageUrl: "/rounds/04.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 25,
@@ -74,7 +74,7 @@ export const roundsData = [
   {
     id: 5,
     tier: "Tier 1: Obvious Glitches",
-    imageUrl: "/rounds/05.webp",
+    imageUrl: "/rounds/05.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: true,
     timeLimit: 25,
@@ -86,7 +86,7 @@ export const roundsData = [
   {
     id: 6,
     tier: "Tier 1: Obvious Glitches",
-    imageUrl: "/rounds/06.webp",
+    imageUrl: "/rounds/06.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 25,
@@ -98,7 +98,7 @@ export const roundsData = [
   {
     id: 7,
     tier: "Tier 2: Lighting & Texture Flaws",
-    imageUrl: "/rounds/07.webp",
+    imageUrl: "/rounds/07.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 21,
@@ -110,7 +110,7 @@ export const roundsData = [
   {
     id: 8,
     tier: "Tier 2: Lighting & Texture Flaws",
-    imageUrl: "/rounds/08.webp",
+    imageUrl: "/rounds/08.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 21,
@@ -122,7 +122,7 @@ export const roundsData = [
   {
     id: 9,
     tier: "Tier 2: Lighting & Texture Flaws",
-    imageUrl: "/rounds/09.webp",
+    imageUrl: "/rounds/09.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 21,
@@ -134,7 +134,7 @@ export const roundsData = [
   {
     id: 10,
     tier: "Tier 2: Lighting & Texture Flaws",
-    imageUrl: "/rounds/10.webp",
+    imageUrl: "/rounds/10.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: true,
     timeLimit: 21,
@@ -146,7 +146,7 @@ export const roundsData = [
   {
     id: 11,
     tier: "Tier 2: Lighting & Texture Flaws",
-    imageUrl: "/rounds/11.webp",
+    imageUrl: "/rounds/11.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: true,
     timeLimit: 21,
@@ -158,7 +158,7 @@ export const roundsData = [
   {
     id: 12,
     tier: "Tier 2: Lighting & Texture Flaws",
-    imageUrl: "/rounds/12.webp",
+    imageUrl: "/rounds/12.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 21,
@@ -170,7 +170,7 @@ export const roundsData = [
   {
     id: 13,
     tier: "Tier 3: Background & Reflection Traps",
-    imageUrl: "/rounds/13.webp",
+    imageUrl: "/rounds/13.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 18,
@@ -182,7 +182,7 @@ export const roundsData = [
   {
     id: 14,
     tier: "Tier 3: Background & Reflection Traps",
-    imageUrl: "/rounds/14.webp",
+    imageUrl: "/rounds/14.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 18,
@@ -194,7 +194,7 @@ export const roundsData = [
   {
     id: 15,
     tier: "Tier 3: Background & Reflection Traps",
-    imageUrl: "/rounds/15.webp",
+    imageUrl: "/rounds/15.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: true,
     timeLimit: 18,
@@ -206,7 +206,7 @@ export const roundsData = [
   {
     id: 16,
     tier: "Tier 3: Background & Reflection Traps",
-    imageUrl: "/rounds/16.webp",
+    imageUrl: "/rounds/16.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 18,
@@ -218,7 +218,7 @@ export const roundsData = [
   {
     id: 17,
     tier: "Tier 3: Background & Reflection Traps",
-    imageUrl: "/rounds/17.webp",
+    imageUrl: "/rounds/17.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 18,
@@ -230,7 +230,7 @@ export const roundsData = [
   {
     id: 18,
     tier: "Tier 4: Hyper-Real Synthetic",
-    imageUrl: "/rounds/18.webp",
+    imageUrl: "/rounds/18.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 15,
@@ -242,7 +242,7 @@ export const roundsData = [
   {
     id: 19,
     tier: "Tier 4: Hyper-Real Synthetic",
-    imageUrl: "/rounds/19.webp",
+    imageUrl: "/rounds/19.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 15,
@@ -254,7 +254,7 @@ export const roundsData = [
   {
     id: 20,
     tier: "Tier 4: Hyper-Real Synthetic",
-    imageUrl: "/rounds/20.webp",
+    imageUrl: "/rounds/20.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 15,
@@ -266,7 +266,7 @@ export const roundsData = [
   {
     id: 21,
     tier: "Tier 4: Hyper-Real Synthetic",
-    imageUrl: "/rounds/21.webp",
+    imageUrl: "/rounds/21.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 15,
@@ -278,7 +278,7 @@ export const roundsData = [
   {
     id: 22,
     tier: "Tier 4: Hyper-Real Synthetic",
-    imageUrl: "/rounds/22.webp",
+    imageUrl: "/rounds/22.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: true,
     timeLimit: 15,
@@ -290,7 +290,7 @@ export const roundsData = [
   {
     id: 23,
     tier: "Tier 4: Hyper-Real Synthetic",
-    imageUrl: "/rounds/23.webp",
+    imageUrl: "/rounds/23.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 15,
@@ -302,7 +302,7 @@ export const roundsData = [
   {
     id: 24,
     tier: "Tier 5: Turing Nightmare",
-    imageUrl: "/rounds/24.webp",
+    imageUrl: "/rounds/24.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 12,
@@ -314,7 +314,7 @@ export const roundsData = [
   {
     id: 25,
     tier: "Tier 5: Turing Nightmare",
-    imageUrl: "/rounds/25.webp",
+    imageUrl: "/rounds/25.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 12,
@@ -326,7 +326,7 @@ export const roundsData = [
   {
     id: 26,
     tier: "Tier 5: Turing Nightmare",
-    imageUrl: "/rounds/26.webp",
+    imageUrl: "/rounds/26.webp?v=mxat7uqw",
     isSynthetic: true,
     isHard: false,
     timeLimit: 12,
@@ -338,7 +338,7 @@ export const roundsData = [
   {
     id: 27,
     tier: "Tier 5: Turing Nightmare",
-    imageUrl: "/rounds/27.webp",
+    imageUrl: "/rounds/27.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: false,
     timeLimit: 12,
@@ -350,7 +350,7 @@ export const roundsData = [
   {
     id: 28,
     tier: "Tier 5: Turing Nightmare",
-    imageUrl: "/rounds/28.webp",
+    imageUrl: "/rounds/28.webp?v=mxat7uqw",
     isSynthetic: false,
     isHard: true,
     timeLimit: 12,

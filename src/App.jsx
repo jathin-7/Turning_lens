@@ -22,6 +22,7 @@ import {
   subscribeLeaderboard,
   upsertActiveSession,
 } from './utils/leaderboardService';
+import { preloadImageBatch } from './utils/imagePreloader';
 import soundEngine from './utils/soundEngine';
 
 const BASE_CORRECT_POINTS = 100;
@@ -239,6 +240,26 @@ export default function App() {
       refreshLeaderboard();
     }
   }, [leaderboardOpen, refreshLeaderboard]);
+
+  // Warm up browser cache + decoded bitmaps while teams register or read rules
+  useEffect(() => {
+    if (!setupOpen && !rulesOpen && showIntro) return;
+    if (adminOpen) return;
+    preloadImageBatch(
+      rounds.map((r) => r.imageUrl),
+      4
+    );
+  }, [setupOpen, rulesOpen, showIntro, adminOpen, rounds]);
+
+  // Priority-preload upcoming match rounds whenever round advances
+  useEffect(() => {
+    if (screen !== 'arena' || activeDeck.length === 0) return;
+    const upcoming = activeDeck
+      .slice(roundIndex, roundIndex + 5)
+      .map((r) => r.imageUrl);
+    const rest = activeDeck.slice(roundIndex + 5).map((r) => r.imageUrl);
+    preloadImageBatch(upcoming, 3).then(() => preloadImageBatch(rest, 3));
+  }, [screen, activeDeck, roundIndex]);
 
   const getElapsedSecondsNow = useCallback(() => {
     if (!sessionStartedAtRef.current) return 0;
