@@ -45,16 +45,16 @@ export default function HeroLandingView({
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="flex items-center justify-between"
       >
-        <div className="vision-pill flex items-center gap-2.5 rounded-full px-4 py-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-violet-500 to-rose-500 shadow-[0_0_16px_rgba(14,165,233,0.55)]">
-            <Aperture className="h-4 w-4 text-white" />
+        <div className="vision-pill flex items-center gap-2 rounded-full px-3 py-1.5 sm:gap-2.5 sm:px-4 sm:py-2">
+          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-violet-500 to-rose-500 shadow-[0_0_16px_rgba(14,165,233,0.55)] sm:h-7 sm:w-7">
+            <Aperture className="h-3.5 w-3.5 text-white sm:h-4 sm:w-4" />
           </div>
-          <span className="font-display text-sm font-bold tracking-wider text-white">
+          <span className="font-display text-xs font-bold tracking-wider text-white sm:text-sm">
             TURING LENS
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={() => {
@@ -63,9 +63,9 @@ export default function HeroLandingView({
               onOpenLeaderboard();
             }}
             onMouseEnter={() => soundEngine.playHoverTick()}
-            className="vision-pill inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/[0.12] hover:text-white active:scale-95 transition-all duration-200"
+            className="vision-pill inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold tracking-wide text-white/90 hover:bg-white/[0.12] hover:text-white active:scale-95 transition-all duration-200 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
           >
-            <Trophy className="h-4 w-4 text-amber-300" />
+            <Trophy className="h-3.5 w-3.5 text-amber-300 sm:h-4 sm:w-4" />
             <span>Leaderboard</span>
           </button>
 
@@ -77,7 +77,7 @@ export default function HeroLandingView({
               onOpenAdmin?.();
             }}
             onMouseEnter={() => soundEngine.playHoverTick()}
-            className="vision-pill flex h-10 w-10 items-center justify-center rounded-full text-white/75 hover:bg-white/[0.12] hover:text-amber-300 active:scale-95 transition-all duration-200"
+            className="vision-pill flex h-9 w-9 items-center justify-center rounded-full text-white/75 hover:bg-white/[0.12] hover:text-amber-300 active:scale-95 transition-all duration-200 sm:h-10 sm:w-10"
             aria-label="Host Admin Portal"
             title="Host Admin Portal"
           >
@@ -92,7 +92,7 @@ export default function HeroLandingView({
               onReplayIntro?.();
             }}
             onMouseEnter={() => soundEngine.playHoverTick()}
-            className="vision-pill flex h-10 w-10 items-center justify-center rounded-full text-white/80 hover:bg-white/[0.12] hover:text-cyan-300 active:scale-95 transition-all duration-200"
+            className="vision-pill flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/[0.12] hover:text-cyan-300 active:scale-95 transition-all duration-200 sm:h-10 sm:w-10"
             aria-label="Replay Intro"
             title="Replay Cinema Intro"
           >
@@ -103,7 +103,7 @@ export default function HeroLandingView({
             type="button"
             onClick={onToggleMute}
             onMouseEnter={() => soundEngine.playHoverTick()}
-            className="vision-pill flex h-10 w-10 items-center justify-center rounded-full text-white/85 hover:bg-white/[0.12] hover:text-white active:scale-95 transition-all duration-200"
+            className="vision-pill flex h-9 w-9 items-center justify-center rounded-full text-white/85 hover:bg-white/[0.12] hover:text-white active:scale-95 transition-all duration-200 sm:h-10 sm:w-10"
             aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
             title={isMuted ? 'Unmute audio' : 'Mute audio'}
           >
@@ -117,13 +117,13 @@ export default function HeroLandingView({
       </motion.header>
 
       {/* Hero Centerpiece */}
-      <main className="my-auto flex flex-col items-center py-8 text-center lg:py-10">
+      <main className="my-auto flex flex-col items-center py-6 text-center sm:py-8 lg:py-10">
         {/* Luminous Pill Badge */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="vision-pill mb-6 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold tracking-[0.18em] text-white/95 shadow-[0_0_32px_rgba(79,29,150,0.45)]"
+          className="vision-pill mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-white/95 shadow-[0_0_32px_rgba(79,29,150,0.45)] sm:mb-6 sm:px-5 sm:py-2 sm:text-xs sm:tracking-[0.18em]"
         >
           <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
           <span>REALITY OR ILLUSION? • {matchRoundCount} ROUNDS</span>
@@ -150,7 +150,7 @@ export default function HeroLandingView({
             {/* Deep 3D Shadow & Chromatic Rim Layer */}
             <span
               aria-hidden="true"
-              className="font-display pointer-events-none absolute inset-0 select-none text-6xl font-bold tracking-tight text-black/85 sm:text-8xl lg:text-[6.5rem] lg:leading-[0.96]"
+              className="font-display pointer-events-none absolute inset-0 select-none text-5xl font-bold tracking-tight text-black/85 sm:text-8xl lg:text-[6.5rem] lg:leading-[0.96]"
               style={{
                 transform: 'translateY(6px)',
                 filter:
@@ -162,7 +162,7 @@ export default function HeroLandingView({
 
             {/* Crisp High-Contrast Liquid-Glass Foreground */}
             <h1
-              className="font-display relative select-none text-6xl font-bold tracking-tight sm:text-8xl lg:text-[6.5rem] lg:leading-[0.96]"
+              className="font-display relative select-none text-5xl font-bold tracking-tight sm:text-8xl lg:text-[6.5rem] lg:leading-[0.96]"
               style={{
                 filter:
                   'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 28px rgba(14, 165, 233, 0.55)) drop-shadow(0 0 56px rgba(244, 63, 94, 0.25))',

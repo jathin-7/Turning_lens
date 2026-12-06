@@ -67,15 +67,15 @@ export default function RulesBriefingModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-            className="vision-glass-modal relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px]"
+            className="vision-glass-modal relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[26px] sm:rounded-[32px]"
           >
             {/* Header */}
-            <div className="border-b border-white/10 px-6 py-5">
+            <div className="border-b border-white/10 px-4 py-4 sm:px-6 sm:py-5">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Quick Rules • {teamName}</span>
               </div>
-              <h2 className="font-display mt-1 text-2xl font-bold text-white">
+              <h2 className="font-display mt-1 text-xl font-bold text-white sm:text-2xl">
                 How to Play
               </h2>
               <p className="mt-1 text-xs text-white/65">
@@ -85,7 +85,7 @@ export default function RulesBriefingModal({
             </div>
 
             {/* 4 Short Rule Cards */}
-            <div className="grid flex-1 grid-cols-1 gap-3 overflow-y-auto px-6 py-5 sm:grid-cols-2">
+            <div className="grid flex-1 grid-cols-1 gap-3 overflow-y-auto px-4 py-4 sm:grid-cols-2 sm:px-6 sm:py-5">
               {QUICK_RULES.map((rule) => {
                 const Icon = rule.icon;
                 return (
@@ -110,7 +110,7 @@ export default function RulesBriefingModal({
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-white/10 bg-black/25 px-6 py-4">
+            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-black/25 px-4 py-3.5 sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={() => {

@@ -36,11 +36,11 @@ export default function ForensicRevealPanel({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12"
+      className="mt-3 grid grid-cols-1 gap-3.5 sm:mt-4 sm:gap-4 lg:grid-cols-12"
     >
       {/* Left: Verdict & Explanation */}
       <div
-        className={`vision-glass rounded-[28px] p-5 lg:col-span-7 ${
+        className={`vision-glass rounded-[24px] p-4 sm:rounded-[28px] sm:p-5 lg:col-span-7 ${
           isSynthetic
             ? 'bg-gradient-to-br from-rose-500/15 via-white/[0.04] to-transparent'
             : 'bg-gradient-to-br from-cyan-400/15 via-white/[0.04] to-transparent'
@@ -149,7 +149,7 @@ export default function ForensicRevealPanel({
       </div>
 
       {/* Right: Scores & Next Button */}
-      <div className="vision-glass flex flex-col justify-between rounded-[28px] p-5 lg:col-span-5">
+      <div className="vision-glass flex flex-col justify-between rounded-[24px] p-4 sm:rounded-[28px] sm:p-5 lg:col-span-5">
         <div>
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <span className="font-display text-sm font-bold uppercase tracking-wider text-white/85">

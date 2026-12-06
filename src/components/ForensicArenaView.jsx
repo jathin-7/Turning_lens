@@ -132,31 +132,31 @@ export default function ForensicArenaView({
   };
 
   return (
-    <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-4 sm:px-6 lg:px-8">
+    <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
       {/* Floating Spatial Glass Top HUD */}
-      <header className="vision-glass flex flex-wrap items-center justify-between gap-3 rounded-full px-5 py-2.5">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-full border border-white/20 bg-white/[0.08] px-4 py-1.5">
-            <span className="font-display text-sm font-bold text-white sm:text-base">
+      <header className="vision-glass flex flex-wrap items-center justify-between gap-2 rounded-[24px] px-3.5 py-2.5 sm:gap-3 sm:rounded-full sm:px-5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="rounded-full border border-white/20 bg-white/[0.08] px-3 py-1 sm:px-4 sm:py-1.5">
+            <span className="font-display text-xs font-bold text-white sm:text-base">
               Round {roundIndex + 1}/{totalRounds}
             </span>
           </div>
 
           <div
-            className="flex items-center gap-2 rounded-full border px-3.5 py-1.5"
+            className="flex max-w-[165px] items-center gap-1.5 rounded-full border px-2.5 py-1 sm:max-w-none sm:gap-2 sm:px-3.5 sm:py-1.5"
             style={{
               borderColor: `${tierAccent}60`,
               backgroundColor: `${tierAccent}18`,
             }}
           >
             <span
-              className="h-2.5 w-2.5 rounded-full"
+              className="h-2 w-2 shrink-0 rounded-full sm:h-2.5 sm:w-2.5"
               style={{
                 backgroundColor: tierAccent,
                 boxShadow: `0 0 12px ${tierAccent}`,
               }}
             />
-            <span className="font-display text-xs font-bold tracking-wide text-white sm:text-sm">
+            <span className="font-display truncate text-[11px] font-bold tracking-wide text-white sm:text-sm">
               {roundItem.tier}
             </span>
           </div>
@@ -168,14 +168,14 @@ export default function ForensicArenaView({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-2.5">
           {mode === 'coop' && (
-            <div className="hidden items-center gap-3 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 sm:flex">
-              <span className="font-display text-sm font-bold text-cyan-300">
+            <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 sm:gap-3 sm:px-4 sm:py-1.5">
+              <span className="font-display text-xs font-bold text-cyan-300 sm:text-sm">
                 {squadScore.toLocaleString()} PTS
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
-                <Flame className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 sm:text-xs">
+                <Flame className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 {squadStreak}
               </span>
             </div>
@@ -234,8 +234,8 @@ export default function ForensicArenaView({
       </header>
 
       {/* Center Stage */}
-      <main className="my-4 flex flex-1 flex-col justify-center">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+      <main className="my-2.5 flex flex-1 flex-col justify-center sm:my-4">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-0.5 sm:mb-3 sm:px-1">
           <div className="text-xs text-white/70">
             <span className="font-display font-semibold text-white xl:hidden">
               {roundItem.title}
@@ -247,14 +247,14 @@ export default function ForensicArenaView({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={handleCycleZoom}
               onMouseEnter={() => soundEngine.playHoverTick()}
-              className="vision-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold text-white hover:bg-white/[0.12] active:scale-95 transition-all duration-200"
+              className="vision-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold text-white hover:bg-white/[0.12] active:scale-95 transition-all duration-200 sm:gap-1.5 sm:px-3.5 sm:text-xs"
             >
-              <ZoomIn className="h-3.5 w-3.5 text-cyan-300" />
+              <ZoomIn className="h-3 w-3 text-cyan-300 sm:h-3.5 sm:w-3.5" />
               <span>ZOOM {loupeZoom.toFixed(1)}x</span>
             </button>
 
@@ -262,14 +262,15 @@ export default function ForensicArenaView({
               type="button"
               onClick={handleToggleEdgeLens}
               onMouseEnter={() => soundEngine.playHoverTick()}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-display text-xs font-bold tracking-wide active:scale-95 transition-all duration-200 ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-display text-[11px] font-bold tracking-wide active:scale-95 transition-all duration-200 sm:gap-2 sm:px-4 sm:text-xs ${
                 edgeFilterActive
                   ? 'border-cyan-300 bg-cyan-400/25 text-cyan-200 shadow-[0_0_24px_rgba(14,165,233,0.4)]'
                   : 'vision-pill text-white/90 hover:bg-white/[0.12]'
               }`}
             >
-              <ScanEye className="h-4 w-4" />
-              <span>High-Contrast Edge Lens</span>
+              <ScanEye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="sm:hidden">Edge Lens</span>
+              <span className="hidden sm:inline">High-Contrast Edge Lens</span>
             </button>
           </div>
         </div>
@@ -459,9 +460,9 @@ export default function ForensicArenaView({
           <motion.section
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="vision-glass mt-4 rounded-[28px] p-4 sm:p-5"
+            className="vision-glass mt-3 rounded-[24px] p-3.5 sm:mt-4 sm:rounded-[28px] sm:p-5"
           >
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div className="flex flex-col justify-between gap-3 sm:gap-4 lg:flex-row lg:items-center">
               {/* Active Player Turn */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-3">
@@ -536,7 +537,7 @@ export default function ForensicArenaView({
               </div>
 
               {/* Tactile Lock-In Verdict Buttons */}
-              <div className="grid grid-cols-2 gap-3 sm:min-w-[330px]">
+              <div className="grid grid-cols-2 gap-2.5 sm:min-w-[330px] sm:gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -544,7 +545,7 @@ export default function ForensicArenaView({
                     onLockInVerdict('authentic');
                   }}
                   onMouseEnter={() => soundEngine.playHoverTick()}
-                  className="liquid-shine-btn relative flex items-center justify-center gap-2 overflow-hidden rounded-full border-t border-l border-cyan-200/60 bg-gradient-to-r from-cyan-400/25 to-sky-500/20 px-5 py-3.5 font-display text-xs font-bold tracking-wider text-cyan-200 shadow-[0_10px_28px_rgba(14,165,233,0.25)] hover:bg-cyan-400/30 active:scale-95 transition-all duration-200 sm:text-sm"
+                  className="liquid-shine-btn relative flex items-center justify-center gap-1.5 overflow-hidden rounded-full border-t border-l border-cyan-200/60 bg-gradient-to-r from-cyan-400/25 to-sky-500/20 px-3 py-3.5 font-display text-xs font-bold tracking-wider text-cyan-200 shadow-[0_10px_28px_rgba(14,165,233,0.25)] hover:bg-cyan-400/30 active:scale-95 transition-all duration-200 sm:gap-2 sm:px-5 sm:text-sm"
                 >
                   <ShieldCheck className="h-4 w-4 shrink-0" />
                   <span>REAL PHOTO</span>
@@ -557,7 +558,7 @@ export default function ForensicArenaView({
                     onLockInVerdict('synthetic');
                   }}
                   onMouseEnter={() => soundEngine.playHoverTick()}
-                  className="liquid-shine-btn relative flex items-center justify-center gap-2 overflow-hidden rounded-full border-t border-l border-rose-200/60 bg-gradient-to-r from-rose-500/25 to-pink-500/20 px-5 py-3.5 font-display text-xs font-bold tracking-wider text-rose-200 shadow-[0_10px_28px_rgba(244,63,94,0.25)] hover:bg-rose-500/30 active:scale-95 transition-all duration-200 sm:text-sm"
+                  className="liquid-shine-btn relative flex items-center justify-center gap-1.5 overflow-hidden rounded-full border-t border-l border-rose-200/60 bg-gradient-to-r from-rose-500/25 to-pink-500/20 px-3 py-3.5 font-display text-xs font-bold tracking-wider text-rose-200 shadow-[0_10px_28px_rgba(244,63,94,0.25)] hover:bg-rose-500/30 active:scale-95 transition-all duration-200 sm:gap-2 sm:px-5 sm:text-sm"
                 >
                   <Cpu className="h-4 w-4 shrink-0" />
                   <span>SYNTHETIC AI</span>

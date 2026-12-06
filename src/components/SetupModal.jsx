@@ -84,10 +84,10 @@ export default function SetupModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-            className="vision-glass-modal relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[32px]"
+            className="vision-glass-modal relative z-10 flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-[26px] sm:rounded-[32px]"
           >
             {/* Header */}
-            <div className="flex items-start justify-between border-b border-white/10 px-6 py-5">
+            <div className="flex items-start justify-between border-b border-white/10 px-4 py-4 sm:px-6 sm:py-5">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -111,7 +111,7 @@ export default function SetupModal({
               </button>
             </div>
 
-            <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+            <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:space-y-6 sm:px-6 sm:py-5">
               {globalEnded && (
                 <div className="flex items-center gap-3 rounded-2xl border border-rose-400/60 bg-rose-500/15 px-4 py-3 text-xs text-rose-200">
                   <Lock className="h-4 w-4 shrink-0 text-rose-300" />
@@ -127,7 +127,7 @@ export default function SetupModal({
                 <label className="text-xs font-semibold uppercase tracking-widest text-white/60">
                   Match Format
                 </label>
-                <div className="mt-2.5 flex items-start justify-between gap-3.5 rounded-2xl border border-rose-400/65 bg-rose-500/15 p-4 shadow-[0_0_28px_rgba(244,63,94,0.2)]">
+                <div className="mt-2.5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-rose-400/65 bg-rose-500/15 p-3.5 shadow-[0_0_28px_rgba(244,63,94,0.2)] sm:flex-row sm:gap-3.5 sm:p-4">
                   <div className="flex items-start gap-3.5">
                     <div className="rounded-2xl bg-rose-500/25 p-2.5 text-rose-300">
                       <Shield className="h-5 w-5" />
@@ -210,8 +210,8 @@ export default function SetupModal({
             </div>
 
             {/* Footer CTA */}
-            <div className="flex items-center justify-between border-t border-white/10 bg-black/25 px-6 py-4">
-              <div className="text-xs text-white/65">
+            <div className="flex flex-col gap-3 border-t border-white/10 bg-black/25 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="text-center text-xs text-white/65 sm:text-left">
                 {teamName.trim()
                   ? `Team: ${teamName.trim()} • ${maxRounds} Rounds`
                   : `Team Name required • ${maxRounds} Rounds`}
@@ -220,7 +220,7 @@ export default function SetupModal({
                 type="submit"
                 disabled={globalEnded}
                 onMouseEnter={() => soundEngine.playHoverTick()}
-                className={`liquid-shine-btn relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border-t border-l border-white/60 px-7 py-3 font-display text-sm font-bold tracking-wider transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`liquid-shine-btn relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-full border-t border-l border-white/60 px-7 py-3 font-display text-sm font-bold tracking-wider transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto ${
                   teamName.trim() && !globalEnded
                     ? 'bg-gradient-to-r from-cyan-400 via-sky-400 to-rose-400 text-slate-950 shadow-[0_10px_30px_rgba(14,165,233,0.4)] hover:brightness-110 active:scale-95'
                     : 'bg-white/15 text-white/65 hover:bg-white/20 active:scale-95'

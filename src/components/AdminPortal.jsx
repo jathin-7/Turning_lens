@@ -249,9 +249,9 @@ export default function AdminPortal({
             /* ============================================================= */
             /* FULL-SCREEN PROJECTOR BROADCAST DASHBOARD                     */
             /* ============================================================= */
-            <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] flex-col gap-5 overflow-y-auto px-5 py-5 sm:px-8 lg:px-10 lg:py-6">
+            <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] flex-col gap-4 overflow-y-auto px-3.5 py-4 sm:gap-5 sm:px-8 lg:px-10 lg:py-6">
               {/* TOP STAGE HEADER */}
-              <header className="vision-glass flex flex-wrap items-center justify-between gap-4 rounded-full px-6 py-3">
+              <header className="vision-glass flex flex-wrap items-center justify-between gap-3 rounded-[26px] px-4 py-3 sm:gap-4 sm:rounded-full sm:px-6">
                 <div className="flex flex-wrap items-center gap-3.5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-violet-500 to-rose-500 shadow-[0_0_22px_rgba(14,165,233,0.6)]">
                     <Aperture className="h-5 w-5 text-white" />
@@ -536,7 +536,7 @@ export default function AdminPortal({
                   </div>
                 ) : (
                   <div className="flex-1 overflow-auto rounded-2xl border border-white/10 bg-black/20">
-                    <table className="w-full text-left">
+                    <table className="w-full min-w-[680px] text-left">
                       <thead className="sticky top-0 z-10 border-b border-white/15 bg-[#120E24]/95 font-mono text-xs uppercase tracking-wider text-white/65 backdrop-blur-xl">
                         <tr>
                           <th className="px-5 py-3.5">Rank</th>

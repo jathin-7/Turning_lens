@@ -33,6 +33,9 @@ export default function ForensicViewport({
   const [imageReady, setImageReady] = useState(() =>
     isImageReady(roundItem.imageUrl)
   );
+  const [isCompactViewport, setIsCompactViewport] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640
+  );
   const [dims, setDims] = useState({ width: 1280, height: 760 });
   const [devPin, setDevPin] = useState(null);
   const [devToast, setDevToast] = useState(null);
@@ -76,7 +79,10 @@ export default function ForensicViewport({
   }, [edgeFilterActive, roundItem.imageUrl]);
 
   useEffect(() => {
+    const onResize = () => setIsCompactViewport(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
     return () => {
+      window.removeEventListener('resize', onResize);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       if (pinTimerRef.current) clearTimeout(pinTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -87,17 +93,18 @@ export default function ForensicViewport({
     edgeFilterActive && edgeUrl ? edgeUrl : roundItem.imageUrl;
   const usingCssContrastFallback = edgeFilterActive && !edgeUrl;
 
-  const loupeSize = 192;
+  const loupeSize = isCompactViewport ? 128 : 192;
 
   const syncLoupeDom = () => {
     rafRef.current = null;
-    const { xPct, yPct } = latestPctRef.current;
+    const { xPct, yPct, isTouch } = latestPctRef.current;
     const container = containerRef.current;
     const loupe = loupeRef.current;
     if (container && loupe) {
       const rect = container.getBoundingClientRect();
+      const touchOffset = isTouch ? 42 : 0;
       const px = (xPct / 100) * rect.width - loupeSize / 2;
-      const py = (yPct / 100) * rect.height - loupeSize / 2;
+      const py = (yPct / 100) * rect.height - loupeSize / 2 - touchOffset;
       loupe.style.transform = `translate3d(${px}px, ${py}px, 0)`;
       loupe.style.backgroundPosition = `${xPct}% ${yPct}%`;
     }
@@ -110,7 +117,7 @@ export default function ForensicViewport({
     }
   };
 
-  const updatePointer = (clientX, clientY) => {
+  const updatePointer = (clientX, clientY, pointerType = 'mouse') => {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -122,6 +129,7 @@ export default function ForensicViewport({
       xPct: (relX / rect.width) * 100,
       yPct: (relY / rect.height) * 100,
       visible: true,
+      isTouch: pointerType === 'touch',
     };
     if (!loupeVisible) setLoupeVisible(true);
 
@@ -177,10 +185,14 @@ export default function ForensicViewport({
       <div
         ref={containerRef}
         onClick={handleDevPick}
-        onPointerMove={(e) => updatePointer(e.clientX, e.clientY)}
-        onPointerDown={(e) => updatePointer(e.clientX, e.clientY)}
+        onPointerMove={(e) => updatePointer(e.clientX, e.clientY, e.pointerType)}
+        onPointerDown={(e) => updatePointer(e.clientX, e.clientY, e.pointerType)}
+        onPointerUp={(e) => {
+          if (e.pointerType === 'touch') handlePointerLeave();
+        }}
+        onPointerCancel={handlePointerLeave}
         onPointerLeave={handlePointerLeave}
-        className={`vision-glass relative aspect-[16/9.4] w-full select-none overflow-hidden rounded-[28px] touch-none transition-all duration-300 ${
+        className={`vision-glass relative aspect-[4/3] w-full select-none overflow-hidden rounded-[22px] touch-none transition-all duration-300 sm:aspect-[16/9.4] sm:rounded-[28px] ${
           isRevealMode
             ? isSynthetic
               ? 'ring-2 ring-rose-400/75 shadow-[0_24px_70px_rgba(244,63,94,0.3)]'
@@ -346,7 +358,7 @@ export default function ForensicViewport({
                 className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center"
               >
                 <div
-                  className={`vision-glass-modal flex flex-col items-center gap-3 rounded-[32px] border px-9 py-6 shadow-2xl ${
+                  className={`vision-glass-modal flex flex-col items-center gap-2.5 rounded-[24px] border px-6 py-4 shadow-2xl sm:gap-3 sm:rounded-[32px] sm:px-9 sm:py-6 ${
                     roundOutcome === 'correct'
                       ? 'border-emerald-400/70 shadow-[0_0_60px_rgba(34,197,94,0.45)]'
                       : 'border-red-400/70 shadow-[0_0_60px_rgba(239,68,68,0.45)]'
@@ -354,10 +366,10 @@ export default function ForensicViewport({
                 >
                   <ResultGlyph
                     isCorrect={roundOutcome === 'correct'}
-                    size="lg"
+                    size={isCompactViewport ? 'md' : 'lg'}
                   />
                   <span
-                    className={`font-display text-2xl font-bold tracking-[0.18em] ${
+                    className={`font-display text-xl font-bold tracking-[0.16em] sm:text-2xl sm:tracking-[0.18em] ${
                       roundOutcome === 'correct'
                         ? 'text-emerald-400'
                         : 'text-red-400'
@@ -435,7 +447,7 @@ export default function ForensicViewport({
                   } group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none`}
                   aria-label={`Inspect clue ${index + 1}: ${beacon.label}`}
                 >
-                  <div className="relative flex h-14 w-14 items-center justify-center">
+                  <div className="relative flex h-11 w-11 items-center justify-center sm:h-14 sm:w-14">
                     <span
                       className="animate-beacon-ring absolute inset-0 rounded-full border-2"
                       style={{
@@ -445,7 +457,7 @@ export default function ForensicViewport({
                     />
                     <svg
                       viewBox="0 0 48 48"
-                      className={`h-12 w-12 transition-transform duration-200 ${
+                      className={`h-10 w-10 transition-transform duration-200 sm:h-12 sm:w-12 ${
                         isSelected ? 'scale-115' : 'group-hover:scale-110'
                       }`}
                     >
@@ -466,7 +478,7 @@ export default function ForensicViewport({
                     </svg>
 
                     <div
-                      className={`vision-pill absolute top-13 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 font-display text-[11px] font-bold tracking-wide transition-all ${
+                      className={`vision-pill absolute top-11 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 font-display text-[10px] font-bold tracking-wide transition-all sm:top-13 sm:px-3 sm:py-1 sm:text-[11px] ${
                         isSelected
                           ? isSynthetic
                             ? 'border-rose-400/75 text-rose-200'

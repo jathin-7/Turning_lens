@@ -148,7 +148,7 @@ export default function IntroSequence({ autoStart = false, onComplete }) {
               whileTap={{ scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 400, damping: 24 }}
               onClick={startPlayback}
-              className="liquid-shine-btn relative inline-flex items-center gap-3 overflow-hidden rounded-full border-t border-l border-white/50 bg-gradient-to-r from-cyan-400/25 via-violet-500/25 to-rose-500/20 px-9 py-4 font-display text-sm font-bold tracking-[0.2em] text-white shadow-[0_0_44px_rgba(14,165,233,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-2xl sm:text-base"
+              className="liquid-shine-btn relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border-t border-l border-white/50 bg-gradient-to-r from-cyan-400/25 via-violet-500/25 to-rose-500/20 px-6 py-3.5 font-display text-xs font-bold tracking-[0.16em] text-white shadow-[0_0_44px_rgba(14,165,233,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-2xl sm:gap-3 sm:px-9 sm:py-4 sm:text-base sm:tracking-[0.2em]"
             >
               <Aperture className="h-5 w-5 text-cyan-300" />
               <span>INITIALIZE OPTICAL LENS</span>
@@ -234,18 +234,18 @@ export default function IntroSequence({ autoStart = false, onComplete }) {
             className="pointer-events-none relative flex items-center justify-center"
             style={{ transformStyle: 'preserve-3d' }}
           >
-            <div className="h-[340px] w-[340px] rounded-full border border-cyan-300/45 shadow-[0_0_65px_rgba(14,165,233,0.35),inset_0_0_45px_rgba(79,29,150,0.45)] sm:h-[460px] sm:w-[460px]" />
+            <div className="h-[260px] w-[260px] rounded-full border border-cyan-300/45 shadow-[0_0_65px_rgba(14,165,233,0.35),inset_0_0_45px_rgba(79,29,150,0.45)] sm:h-[460px] sm:w-[460px]" />
 
             <motion.div
               animate={{ rotate: -360 }}
               transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
-              className="absolute h-[250px] w-[250px] rounded-full border-2 border-dashed border-violet-300/50 shadow-[0_0_30px_rgba(168,85,247,0.4)] sm:h-[340px] sm:w-[340px]"
+              className="absolute h-[195px] w-[195px] rounded-full border-2 border-dashed border-violet-300/50 shadow-[0_0_30px_rgba(168,85,247,0.4)] sm:h-[340px] sm:w-[340px]"
             />
 
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
-              className="absolute h-[155px] w-[155px] rounded-full border-2 border-t-cyan-300 border-r-white/70 border-b-rose-400 border-l-violet-400 shadow-[0_0_40px_rgba(14,165,233,0.65)] sm:h-[210px] sm:w-[210px]"
+              className="absolute h-[125px] w-[125px] rounded-full border-2 border-t-cyan-300 border-r-white/70 border-b-rose-400 border-l-violet-400 shadow-[0_0_40px_rgba(14,165,233,0.65)] sm:h-[210px] sm:w-[210px]"
             />
           </motion.div>
 
@@ -262,33 +262,33 @@ export default function IntroSequence({ autoStart = false, onComplete }) {
               >
                 <div className="relative grid h-72 w-[90%] max-w-3xl grid-cols-2 overflow-hidden rounded-[36px] border border-white/25 shadow-[0_30px_90px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:h-80">
                   <div
-                    className="relative flex flex-col justify-between border-r border-white/25 bg-cyan-500/[0.08] p-6"
+                    className="relative flex flex-col justify-between border-r border-white/25 bg-cyan-500/[0.08] p-4 sm:p-6"
                     style={{
                       backgroundImage:
                         'linear-gradient(to right, rgba(14,165,233,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(14,165,233,0.18) 1px, transparent 1px)',
                       backgroundSize: '28px 28px',
                     }}
                   >
-                    <span className="font-mono text-[10px] tracking-[0.28em] text-cyan-300">
+                    <span className="font-mono text-[9px] tracking-[0.2em] text-cyan-300 sm:text-[10px] sm:tracking-[0.28em]">
                       OPTICAL // REALITY
                     </span>
-                    <span className="font-display text-2xl font-bold tracking-widest text-cyan-200 sm:text-3xl">
+                    <span className="font-display text-xl font-bold tracking-widest text-cyan-200 sm:text-3xl">
                       REAL
                     </span>
                   </div>
 
                   <div
-                    className="relative flex flex-col items-end justify-between bg-rose-500/[0.08] p-6 text-right"
+                    className="relative flex flex-col items-end justify-between bg-rose-500/[0.08] p-4 text-right sm:p-6"
                     style={{
                       backgroundImage:
                         'linear-gradient(to right, rgba(244,63,94,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(244,63,94,0.18) 1px, transparent 1px)',
                       backgroundSize: '28px 28px',
                     }}
                   >
-                    <span className="font-mono text-[10px] tracking-[0.28em] text-rose-300">
+                    <span className="font-mono text-[9px] tracking-[0.2em] text-rose-300 sm:text-[10px] sm:tracking-[0.28em]">
                       NEURAL // ILLUSION
                     </span>
-                    <span className="font-display text-2xl font-bold tracking-widest text-rose-300 sm:text-3xl">
+                    <span className="font-display text-xl font-bold tracking-widest text-rose-300 sm:text-3xl">
                       SYNTHETIC
                     </span>
                   </div>
@@ -345,7 +345,7 @@ export default function IntroSequence({ autoStart = false, onComplete }) {
               >
                 <span
                   aria-hidden="true"
-                  className="font-display pointer-events-none absolute inset-0 text-5xl font-bold text-black/90 sm:text-8xl lg:text-[7rem]"
+                  className="font-display pointer-events-none absolute inset-0 text-4xl font-bold text-black/90 sm:text-8xl lg:text-[7rem]"
                   style={{
                     transform: 'translateY(8px)',
                     filter: 'blur(6px)',
@@ -355,7 +355,7 @@ export default function IntroSequence({ autoStart = false, onComplete }) {
                 </span>
 
                 <h1
-                  className="font-display relative text-5xl font-bold sm:text-8xl lg:text-[7rem]"
+                  className="font-display relative text-4xl font-bold sm:text-8xl lg:text-[7rem]"
                   style={{
                     filter:
                       'drop-shadow(0 6px 18px rgba(0,0,0,0.95)) drop-shadow(0 0 38px rgba(14,165,233,0.75)) drop-shadow(0 0 70px rgba(244,63,94,0.35))',
@@ -374,7 +374,7 @@ export default function IntroSequence({ autoStart = false, onComplete }) {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: isPhase4 ? 0 : 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.32 }}
-                className="mt-5 font-mono text-xs font-semibold tracking-[0.34em] text-white/80 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] sm:text-sm"
+                className="mt-4 font-mono text-[10px] font-semibold tracking-[0.2em] text-white/80 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] sm:mt-5 sm:text-sm sm:tracking-[0.34em]"
               >
                 REALITY • ILLUSION • SPATIAL PERCEPTION
               </motion.div>

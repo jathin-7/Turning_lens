@@ -42,9 +42,9 @@ export default function MissionDebriefModal({
         initial={{ opacity: 0, scale: 0.94, y: 18 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-        className="vision-glass-modal relative z-10 w-full max-w-2xl overflow-hidden rounded-[32px] p-6 sm:p-8"
+        className="vision-glass-modal relative z-10 max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-[26px] p-5 sm:rounded-[32px] sm:p-8"
       >
-        <div className="flex items-center justify-between border-b border-white/10 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 sm:pb-5">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
               {endedByHost ? (

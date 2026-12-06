@@ -46,7 +46,7 @@ export default function LeaderboardDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            className="vision-glass-modal relative z-10 flex h-full w-full max-w-md flex-col rounded-l-[32px] p-6 text-slate-100"
+            className="vision-glass-modal relative z-10 flex h-full w-full flex-col p-4 text-slate-100 sm:max-w-md sm:rounded-l-[32px] sm:p-6"
           >
             <div className="flex items-start justify-between border-b border-white/10 pb-5">
               <div>
